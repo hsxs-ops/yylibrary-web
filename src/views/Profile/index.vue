@@ -141,21 +141,20 @@ onMounted(async () => {
 
 <template>
   <div class="mx-auto max-w-5xl">
-    <div class="page-header">
-      <div>
-        <h2 class="page-title">个人中心</h2>
-        <p class="page-subtitle">管理你的个人资料与登录密码</p>
-      </div>
+    <div class="mb-6 border-b border-line/70 pb-6">
+      <p class="eyebrow">Profile · 账号</p>
+      <h2 class="mt-2 font-display text-3xl font-semibold tracking-wide text-ink">个人中心</h2>
+      <p class="mt-2 text-sm text-muted">管理你的个人资料与登录密码</p>
     </div>
 
     <!-- 账号概览 -->
-    <div class="card mb-5 flex flex-wrap items-center gap-4 !p-5">
-      <span class="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-500 text-xl font-bold text-white">
+    <div class="mb-5 flex flex-wrap items-center gap-4 rounded-[20px] border border-line bg-card p-5 shadow-soft">
+      <span class="flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-700 font-display text-xl font-semibold text-paper">
         {{ (userStore.user?.realName || userStore.user?.username || 'U').slice(0, 1).toUpperCase() }}
       </span>
       <div class="min-w-0 flex-1">
         <div class="flex flex-wrap items-center gap-2">
-          <h3 class="text-lg font-semibold text-slate-900">
+          <h3 class="font-display text-lg font-semibold text-ink">
             {{ userStore.user?.realName || userStore.user?.username || '—' }}
           </h3>
           <el-tag :type="userStore.isLibrarian ? 'warning' : 'info'" effect="light" round size="small">
@@ -165,24 +164,24 @@ onMounted(async () => {
             {{ userStore.user.status === 1 ? '账号正常' : '已禁用' }}
           </el-tag>
         </div>
-        <p class="mt-1 text-sm text-slate-500">
+        <p class="mt-1 text-sm text-muted">
           用户名：{{ userStore.user?.username || '—' }}
           <span v-if="userStore.user?.createTime" class="ml-3">注册时间：{{ userStore.user.createTime }}</span>
         </p>
       </div>
-      <ShieldCheck :size="28" class="hidden text-blue-200 sm:block" />
+      <ShieldCheck :size="28" class="hidden text-brand-200 sm:block" />
     </div>
 
     <div class="grid gap-5 lg:grid-cols-2">
       <!-- 资料表单 -->
       <section class="card">
         <div class="mb-5 flex items-center gap-2">
-          <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+          <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-50 text-brand-700">
             <UserRound :size="18" />
           </span>
           <div>
-            <h3 class="text-base font-semibold text-slate-900">基本资料</h3>
-            <p class="text-xs text-slate-500">修改姓名、手机号与邮箱</p>
+            <h3 class="font-display text-base font-semibold text-ink">基本资料</h3>
+            <p class="text-xs text-muted">修改姓名、手机号与邮箱</p>
           </div>
         </div>
 
@@ -209,12 +208,12 @@ onMounted(async () => {
       <!-- 修改密码 -->
       <section class="card">
         <div class="mb-5 flex items-center gap-2">
-          <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
+          <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-gold-soft text-[#8a6b24]">
             <KeyRound :size="18" />
           </span>
           <div>
-            <h3 class="text-base font-semibold text-slate-900">修改密码</h3>
-            <p class="text-xs text-slate-500">定期更换密码，保护账号安全</p>
+            <h3 class="font-display text-base font-semibold text-ink">修改密码</h3>
+            <p class="text-xs text-muted">定期更换密码，保护账号安全</p>
           </div>
         </div>
 

@@ -8,7 +8,9 @@ import {
   borrowStatusLabel,
   borrowStatusTagType,
   estimateOverdueFine,
+  formatDatePart,
   formatMoney,
+  formatTimePart,
 } from '@/utils/borrow'
 import type { BorrowRecordVO, BorrowStatus } from '@/types/borrow'
 
@@ -103,18 +105,19 @@ onMounted(() => {
 
 <template>
   <div>
-    <div class="page-header">
+    <div class="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-line/70 pb-6">
       <div>
-        <h2 class="page-title">借阅管理</h2>
-        <p class="page-subtitle">查看全部借阅记录，支持按状态、书名、读者或 ISBN 检索及代办归还</p>
+        <p class="eyebrow">Admin · 借阅流水</p>
+        <h2 class="mt-2 font-display text-3xl font-semibold tracking-wide text-ink">借阅管理</h2>
+        <p class="mt-2 text-sm text-muted">查看全部借阅记录，支持按状态、书名、读者或 ISBN 检索及代办归还</p>
       </div>
-      <el-button :loading="loading" @click="fetchBorrows">
+      <el-button :loading="loading" class="!rounded-full" @click="fetchBorrows">
         <RefreshCw v-if="!loading" :size="15" class="mr-1" />
         刷新
       </el-button>
     </div>
 
-    <div class="card !p-4 md:!p-5">
+    <div class="rounded-[20px] border border-line bg-card p-4 shadow-soft md:p-5">
       <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
         <el-radio-group v-model="statusFilter" @change="handleSearch">
           <el-radio-button value="">全部</el-radio-button>
@@ -146,52 +149,74 @@ onMounted(() => {
       </div>
 
       <el-table v-loading="loading" :data="records" stripe row-key="id" class="w-full">
-        <el-table-column prop="username" label="借阅人" width="110" show-overflow-tooltip />
-        <el-table-column prop="bookTitle" label="书名" min-width="180" show-overflow-tooltip>
+        <el-table-column prop="username" label="借阅人" width="90" show-overflow-tooltip />
+        <el-table-column prop="bookTitle" label="书名" min-width="150" show-overflow-tooltip>
           <template #default="{ row }">
-            <span class="font-medium text-slate-800">{{ row.bookTitle }}</span>
+            <span class="font-medium text-ink">{{ row.bookTitle }}</span>
           </template>
         </el-table-column>
-        <el-table-column prop="bookIsbn" label="ISBN" min-width="140" show-overflow-tooltip />
-        <el-table-column prop="borrowDate" label="借出时间" min-width="160" />
-        <el-table-column prop="dueDate" label="应还时间" min-width="160" />
-        <el-table-column prop="returnDate" label="归还时间" min-width="160">
+        <el-table-column prop="bookIsbn" label="ISBN" min-width="130" show-overflow-tooltip />
+        <el-table-column label="借出时间" min-width="112" class-name="whitespace-nowrap">
           <template #default="{ row }">
-            <span :class="row.returnDate ? 'text-slate-700' : 'text-slate-400'">
-              {{ row.returnDate || '—' }}
-            </span>
+            <div class="leading-snug">
+              <div class="text-ink/85">{{ formatDatePart(row.borrowDate) }}</div>
+              <div v-if="formatTimePart(row.borrowDate)" class="text-[11px] text-muted">
+                {{ formatTimePart(row.borrowDate) }}
+              </div>
+            </div>
           </template>
         </el-table-column>
-        <el-table-column label="状态" width="90" align="center">
+        <el-table-column label="应还时间" min-width="112" class-name="whitespace-nowrap">
+          <template #default="{ row }">
+            <div class="leading-snug">
+              <div class="text-ink/85">{{ formatDatePart(row.dueDate) }}</div>
+              <div v-if="formatTimePart(row.dueDate)" class="text-[11px] text-muted">
+                {{ formatTimePart(row.dueDate) }}
+              </div>
+            </div>
+          </template>
+        </el-table-column>
+        <el-table-column label="归还时间" min-width="112" class-name="whitespace-nowrap">
+          <template #default="{ row }">
+            <div v-if="row.returnDate" class="leading-snug">
+              <div class="text-ink/85">{{ formatDatePart(row.returnDate) }}</div>
+              <div v-if="formatTimePart(row.returnDate)" class="text-[11px] text-muted">
+                {{ formatTimePart(row.returnDate) }}
+              </div>
+            </div>
+            <span v-else class="text-muted">—</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="状态" width="80" align="center">
           <template #default="{ row }">
             <el-tag :type="borrowStatusTagType(row.status)" effect="light" round size="small">
               {{ borrowStatusLabel(row.status) }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="renewCount" label="续借" width="76" align="center" />
-        <el-table-column label="罚金 / 预估" min-width="170">
+        <el-table-column prop="renewCount" label="续借" width="70" align="center" />
+        <el-table-column label="罚金 / 预估" min-width="130">
           <template #default="{ row }">
             <template v-if="row.status === 'OVERDUE'">
-              <div class="font-medium text-rose-600">
+              <div class="font-medium text-clay-ink">
                 预估 {{ formatMoney(estimateOverdueFine(row.overdueDays)) }}
               </div>
-              <div class="mt-0.5 text-xs text-slate-400">
+              <div class="mt-0.5 text-xs text-muted">
                 逾期 {{ row.overdueDays }} 天，以归还时结算为准
               </div>
             </template>
             <template v-else-if="row.status === 'RETURNED'">
-              <span :class="Number(row.fine) > 0 ? 'font-medium text-rose-600' : 'text-slate-500'">
+              <span :class="Number(row.fine) > 0 ? 'font-medium text-clay-ink' : 'text-muted'">
                 {{ formatMoney(row.fine) }}
               </span>
-              <span v-if="Number(row.fine) > 0" class="ml-1 text-xs text-slate-400">
+              <span v-if="Number(row.fine) > 0" class="ml-1 text-xs text-muted">
                 逾期 {{ row.overdueDays }} 天
               </span>
             </template>
-            <span v-else class="text-slate-400">—</span>
+            <span v-else class="text-muted">—</span>
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="110" fixed="right">
+        <el-table-column label="操作" width="100" fixed="right">
           <template #default="{ row }">
             <el-button
               v-if="canReturn(row as BorrowRecordVO)"
@@ -204,7 +229,7 @@ onMounted(() => {
             >
               代办归还
             </el-button>
-            <span v-else class="text-xs text-slate-400">—</span>
+            <span v-else class="text-xs text-muted">—</span>
           </template>
         </el-table-column>
 

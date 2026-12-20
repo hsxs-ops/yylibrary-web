@@ -147,14 +147,13 @@ onMounted(() => {
 
 <template>
   <div>
-    <div class="page-header">
-      <div>
-        <h2 class="page-title">读者管理</h2>
-        <p class="page-subtitle">管理读者账号状态与登录密码（仅展示读者角色账号）</p>
-      </div>
+    <div class="mb-6 border-b border-line/70 pb-6">
+      <p class="eyebrow">Admin · 读者服务</p>
+      <h2 class="mt-2 font-display text-3xl font-semibold tracking-wide text-ink">读者管理</h2>
+      <p class="mt-2 text-sm text-muted">管理读者账号状态与登录密码（仅展示读者角色账号）</p>
     </div>
 
-    <div class="card !p-4 md:!p-5">
+    <div class="rounded-[20px] border border-line bg-card p-4 shadow-soft md:p-5">
       <div class="mb-4 flex flex-wrap items-center gap-3">
         <el-input
           v-model="keyword"
@@ -174,29 +173,29 @@ onMounted(() => {
           <RotateCcw :size="15" class="mr-1" />
           重置
         </el-button>
-        <span class="ml-auto text-sm text-slate-500">共 {{ total }} 位读者</span>
+        <span class="ml-auto text-sm text-muted">共 {{ total }} 位读者</span>
       </div>
 
       <el-table v-loading="loading" :data="users" stripe row-key="id" class="w-full">
         <el-table-column prop="id" label="ID" width="76" />
         <el-table-column prop="username" label="用户名" min-width="130">
           <template #default="{ row }">
-            <span class="font-medium text-slate-800">{{ row.username }}</span>
+            <span class="font-medium text-ink">{{ row.username }}</span>
           </template>
         </el-table-column>
         <el-table-column prop="realName" label="姓名" min-width="110">
           <template #default="{ row }">
-            <span :class="row.realName ? 'text-slate-700' : 'text-slate-400'">{{ row.realName || '—' }}</span>
+            <span :class="row.realName ? 'text-ink/85' : 'text-muted/70'">{{ row.realName || '—' }}</span>
           </template>
         </el-table-column>
         <el-table-column prop="phone" label="手机号" min-width="130">
           <template #default="{ row }">
-            <span :class="row.phone ? 'text-slate-700' : 'text-slate-400'">{{ row.phone || '—' }}</span>
+            <span :class="row.phone ? 'text-ink/85' : 'text-muted/70'">{{ row.phone || '—' }}</span>
           </template>
         </el-table-column>
         <el-table-column prop="email" label="邮箱" min-width="190" show-overflow-tooltip>
           <template #default="{ row }">
-            <span :class="row.email ? 'text-slate-700' : 'text-slate-400'">{{ row.email || '—' }}</span>
+            <span :class="row.email ? 'text-ink/85' : 'text-muted/70'">{{ row.email || '—' }}</span>
           </template>
         </el-table-column>
         <el-table-column label="状态" width="90" align="center">
@@ -255,9 +254,9 @@ onMounted(() => {
       :close-on-click-modal="false"
       destroy-on-close
     >
-      <div v-if="resetTarget" class="mb-4 rounded-xl bg-slate-50 px-4 py-3 text-sm text-slate-600">
-        目标读者：<span class="font-medium text-slate-900">{{ resetTarget.username }}</span>
-        <span v-if="resetTarget.realName" class="text-slate-400">（{{ resetTarget.realName }}）</span>
+      <div v-if="resetTarget" class="mb-4 rounded-xl bg-paper-2/60 px-4 py-3 text-sm text-muted">
+        目标读者：<span class="font-medium text-ink">{{ resetTarget.username }}</span>
+        <span v-if="resetTarget.realName" class="text-muted/70">（{{ resetTarget.realName }}）</span>
       </div>
 
       <el-form ref="resetFormRef" :model="resetForm" :rules="resetRules" label-position="top" @submit.prevent>

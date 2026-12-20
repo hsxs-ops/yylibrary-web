@@ -147,37 +147,38 @@ onMounted(() => {
 
 <template>
   <div>
-    <div class="page-header">
+    <div class="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-line/70 pb-6">
       <div>
-        <h2 class="page-title">分类管理</h2>
-        <p class="page-subtitle">维护图书分类与展示排序（排序值越小越靠前）</p>
+        <p class="eyebrow">Admin · 分类体系</p>
+        <h2 class="mt-2 font-display text-3xl font-semibold tracking-wide text-ink">分类管理</h2>
+        <p class="mt-2 text-sm text-muted">维护图书分类与展示排序（排序值越小越靠前）</p>
       </div>
       <div class="flex items-center gap-2">
-        <el-button :loading="loading" @click="fetchList">
+        <el-button :loading="loading" class="!rounded-full" @click="fetchList">
           <RefreshCw v-if="!loading" :size="15" class="mr-1" />
           刷新
         </el-button>
-        <el-button type="primary" @click="openCreate">
+        <el-button type="primary" class="!rounded-full" @click="openCreate">
           <Plus :size="16" class="mr-1" />
           新增分类
         </el-button>
       </div>
     </div>
 
-    <div class="card !p-4 md:!p-5">
-      <div class="mb-3 text-sm text-slate-500">共 {{ categories.length }} 个分类</div>
+    <div class="rounded-[20px] border border-line bg-card p-4 shadow-soft md:p-5">
+      <div class="mb-3 text-sm text-muted">共 {{ categories.length }} 个分类</div>
 
       <el-table v-loading="loading" :data="categories" stripe row-key="id" class="w-full">
         <el-table-column prop="id" label="ID" width="80" />
         <el-table-column prop="name" label="分类名称" min-width="160">
           <template #default="{ row }">
-            <span class="font-medium text-slate-800">{{ row.name }}</span>
+            <span class="font-medium text-ink">{{ row.name }}</span>
           </template>
         </el-table-column>
         <el-table-column prop="sort" label="排序" width="90" align="center" />
         <el-table-column prop="remark" label="备注" min-width="220" show-overflow-tooltip>
           <template #default="{ row }">
-            <span :class="row.remark ? 'text-slate-600' : 'text-slate-400'">{{ row.remark || '—' }}</span>
+            <span :class="row.remark ? 'text-muted' : 'text-muted/70'">{{ row.remark || '—' }}</span>
           </template>
         </el-table-column>
         <el-table-column prop="createTime" label="创建时间" min-width="170" />

@@ -319,18 +319,19 @@ onMounted(() => {
 
 <template>
   <div>
-    <div class="page-header">
+    <div class="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-line/70 pb-6">
       <div>
-        <h2 class="page-title">图书管理</h2>
-        <p class="page-subtitle">维护馆藏图书信息，支持新增、编辑、上下架与删除</p>
+        <p class="eyebrow">Admin · 馆藏维护</p>
+        <h2 class="mt-2 font-display text-3xl font-semibold tracking-wide text-ink">图书管理</h2>
+        <p class="mt-2 text-sm text-muted">维护馆藏图书信息，支持新增、编辑、上下架与删除</p>
       </div>
-      <el-button type="primary" @click="openCreate">
+      <el-button type="primary" class="!rounded-full" @click="openCreate">
         <Plus :size="16" class="mr-1" />
         新增图书
       </el-button>
     </div>
 
-    <div class="card !p-4 md:!p-5">
+    <div class="rounded-[20px] border border-line bg-card p-4 shadow-soft md:p-5">
       <!-- 筛选 -->
       <div class="mb-4 flex flex-wrap items-center gap-3">
         <el-input
@@ -368,8 +369,8 @@ onMounted(() => {
                 <BookCover :title="row.title" :cover-url="row.coverUrl" size="sm" />
               </div>
               <div class="min-w-0">
-                <p class="truncate font-medium text-slate-800" :title="row.title">{{ row.title }}</p>
-                <p class="truncate text-xs text-slate-400">{{ row.author || '佚名' }}</p>
+                <p class="truncate font-medium text-ink" :title="row.title">{{ row.title }}</p>
+                <p class="truncate text-xs text-muted/70">{{ row.author || '佚名' }}</p>
               </div>
             </div>
           </template>
@@ -386,10 +387,10 @@ onMounted(() => {
         </el-table-column>
         <el-table-column label="库存（可借/总）" width="130" align="center">
           <template #default="{ row }">
-            <span :class="row.availableStock > 0 ? 'text-slate-700' : 'font-medium text-rose-600'">
+            <span :class="row.availableStock > 0 ? 'text-ink/85' : 'font-medium text-clay-ink'">
               {{ row.availableStock }}
             </span>
-            <span class="text-slate-400"> / {{ row.totalStock }}</span>
+            <span class="text-muted/70"> / {{ row.totalStock }}</span>
           </template>
         </el-table-column>
         <el-table-column label="状态" width="86" align="center">

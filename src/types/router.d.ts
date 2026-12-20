@@ -13,6 +13,8 @@ declare module 'vue-router' {
     guestOnly?: boolean
     /** 允许访问的角色（为空表示不限制角色） */
     roles?: UserRole[]
+    /** 独立首页（不渲染 MainLayout 的侧栏与顶栏） */
+    landing?: boolean
   }
 }
 

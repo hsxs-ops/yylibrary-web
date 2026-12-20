@@ -17,6 +17,8 @@ export interface LoginVO {
 export interface LoginPayload {
   username: string
   password: string
+  /** Cloudflare Turnstile 人机验证 token（仅在启用人机验证时携带，单次有效） */
+  turnstileToken?: string
 }
 
 export interface RegisterPayload {

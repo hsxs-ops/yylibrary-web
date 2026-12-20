@@ -18,8 +18,13 @@ export const routes: RouteRecordRaw[] = [
   {
     path: '/',
     component: () => import('@/layouts/MainLayout.vue'),
-    redirect: '/books',
     children: [
+      {
+        path: '',
+        name: 'Home',
+        component: () => import('@/views/Home/index.vue'),
+        meta: { title: '首页', public: true, landing: true },
+      },
       {
         path: 'books',
         name: 'Books',

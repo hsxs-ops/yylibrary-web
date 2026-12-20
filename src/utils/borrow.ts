@@ -32,3 +32,21 @@ export function formatMoney(amount: number | null | undefined): string {
   const value = Number(amount ?? 0)
   return `¥${(Number.isFinite(value) ? value : 0).toFixed(2)}`
 }
+
+/** 表格日期展示：统一裁剪到分钟（后端返回 YYYY-MM-DD HH:mm:ss） */
+export function formatDateTime(value: string | null | undefined): string {
+  if (!value) return '—'
+  return value.length > 16 ? value.slice(0, 16) : value
+}
+
+/** 表格日期列上排：YYYY-MM-DD */
+export function formatDatePart(value: string | null | undefined): string {
+  if (!value) return '—'
+  return value.slice(0, 10)
+}
+
+/** 表格日期列下排：HH:mm */
+export function formatTimePart(value: string | null | undefined): string {
+  if (!value || value.length < 16) return ''
+  return value.slice(11, 16)
+}

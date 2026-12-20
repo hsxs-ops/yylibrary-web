@@ -91,15 +91,20 @@ onMounted(() => {
 <template>
   <div>
     <!-- 页头 -->
-    <div class="mb-5 flex flex-wrap items-end justify-between gap-3">
+    <div class="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-line/70 pb-6">
       <div>
-        <h2 class="text-2xl font-bold text-slate-900">馆藏图书</h2>
-        <p class="mt-1 text-sm text-slate-500">共找到 {{ total }} 本图书，挑一本喜欢的开始阅读吧</p>
+        <p class="eyebrow">Collection · 馆藏</p>
+        <h2 class="mt-2 font-display text-3xl font-semibold tracking-wide text-ink">馆藏图书</h2>
+        <p class="mt-2 text-sm text-muted">共找到 {{ total }} 本图书，挑一本喜欢的开始阅读吧</p>
+      </div>
+      <div class="hidden text-right sm:block">
+        <p class="font-display text-3xl font-semibold text-brand-700">{{ total }}</p>
+        <p class="mt-1 text-[11px] tracking-[0.14em] text-muted">本馆藏</p>
       </div>
     </div>
 
     <!-- 搜索与筛选 -->
-    <div class="card mb-5 !p-4">
+    <div class="mb-7 rounded-[20px] border border-line bg-card p-4 shadow-soft md:p-5">
       <div class="filter-bar">
         <div class="relative min-w-[220px] flex-1">
           <el-input
@@ -140,41 +145,44 @@ onMounted(() => {
         <article
           v-for="book in books"
           :key="book.id"
-          class="group flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-all hover:-translate-y-0.5 hover:border-blue-300 hover:shadow-lg"
+          class="group flex cursor-pointer flex-col overflow-hidden rounded-[20px] border border-line bg-card shadow-soft transition-all duration-300 hover:-translate-y-1 hover:border-brand-200 hover:shadow-lift"
           @click="goDetail(book.id)"
         >
-          <div class="relative aspect-[3/4] w-full overflow-hidden bg-slate-100">
-            <BookCover :title="book.title" :cover-url="book.coverUrl" size="md" />
+          <div class="relative bg-[#efe8db]/70 px-4 pb-3 pt-4">
+            <div
+              class="mx-auto aspect-[3/4] w-[82%] overflow-hidden rounded-[8px] shadow-[0_12px_26px_-14px_rgba(31,42,36,.55)] transition-transform duration-300 group-hover:-translate-y-1"
+            >
+              <BookCover :title="book.title" :cover-url="book.coverUrl" size="md" />
+            </div>
             <span
-              class="absolute left-2 top-2 rounded-full px-2 py-0.5 text-[11px] font-medium shadow-sm"
+              class="absolute left-3 top-3 rounded-full border px-2.5 py-0.5 text-[11px] font-medium shadow-sm backdrop-blur"
               :class="
                 book.availableStock > 0
-                  ? 'bg-white/95 text-emerald-700'
-                  : 'bg-rose-500 text-white'
+                  ? 'border-brand-100 bg-card/95 text-brand-700'
+                  : 'border-clay bg-clay text-white'
               "
             >
               {{ book.availableStock > 0 ? `可借 ${book.availableStock}` : '已借完' }}
             </span>
           </div>
 
-          <div class="flex flex-1 flex-col p-3.5">
-            <el-tag size="small" effect="plain" round class="mb-2 self-start">
-              {{ book.categoryName }}
-            </el-tag>
-            <h3 class="line-clamp-2 text-sm font-semibold leading-snug text-slate-900 group-hover:text-blue-700" :title="book.title">
+          <div class="flex flex-1 flex-col p-4">
+            <span class="badge-soft self-start">{{ book.categoryName }}</span>
+            <h3
+              class="mt-2.5 line-clamp-2 font-display text-[15px] font-semibold leading-6 text-ink transition-colors group-hover:text-brand-700"
+              :title="book.title"
+            >
               {{ book.title }}
             </h3>
-            <p class="mt-1.5 truncate text-xs text-slate-500">
-              {{ book.author || '佚名' }}
-            </p>
-            <p class="mt-0.5 truncate text-xs text-slate-400">
-              {{ book.publisher || '出版社未知' }}
-            </p>
-            <div class="mt-3 flex items-center justify-between border-t border-slate-100 pt-2.5 text-xs">
-              <span class="text-slate-500">
-                库存 <span class="font-semibold text-slate-800">{{ book.availableStock }}</span> / {{ book.totalStock }}
+            <p class="mt-1 truncate text-xs text-muted">{{ book.author || '佚名' }}</p>
+            <p class="mt-0.5 truncate text-[11px] text-muted/70">{{ book.publisher || '出版社未知' }}</p>
+            <div class="mt-3 flex items-center justify-between border-t border-line/70 pt-2.5 text-[11px]">
+              <span class="text-muted">
+                库存 <span class="font-medium text-ink">{{ book.availableStock }}</span> / {{ book.totalStock }}
               </span>
-              <span class="inline-flex items-center gap-1 font-medium text-blue-600 opacity-0 transition-opacity group-hover:opacity-100">
+              <span
+                class="inline-flex items-center gap-1 font-medium text-brand-700 opacity-0 transition-opacity duration-200 group-hover:opacity-100"
+              >
                 <BookOpen :size="13" />
                 查看
               </span>

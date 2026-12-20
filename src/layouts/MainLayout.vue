@@ -3,8 +3,10 @@ import { computed, onMounted, ref, watch, type Component } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import {
   BookCheck,
+  BookMarked,
   BookOpen,
   ClipboardList,
+  House,
   LayoutDashboard,
   Library,
   LogIn,
@@ -23,33 +25,71 @@ interface MenuItem {
   icon: Component
 }
 
+interface MenuGroup {
+  label: string
+  items: MenuItem[]
+}
+
 const route = useRoute()
 const router = useRouter()
 const userStore = useUserStore()
 
 const drawerOpen = ref(false)
 
-const readerMenus: MenuItem[] = [
-  { to: '/books', label: '图书浏览', icon: BookOpen },
-  { to: '/my/borrows', label: '我的借阅', icon: BookCheck },
-  { to: '/profile', label: '个人中心', icon: UserRound },
+const guestGroups: MenuGroup[] = [
+  {
+    label: '探索',
+    items: [
+      { to: '/', label: '首页', icon: House },
+      { to: '/books', label: '图书浏览', icon: BookOpen },
+    ],
+  },
 ]
 
-const librarianMenus: MenuItem[] = [
-  { to: '/admin/dashboard', label: '数据看板', icon: LayoutDashboard },
-  { to: '/admin/books', label: '图书管理', icon: Library },
-  { to: '/admin/categories', label: '分类管理', icon: Tags },
-  { to: '/admin/borrows', label: '借阅管理', icon: ClipboardList },
-  { to: '/admin/users', label: '读者管理', icon: Users },
-  { to: '/books', label: '图书浏览', icon: BookOpen },
-  { to: '/profile', label: '个人中心', icon: UserRound },
+const readerGroups: MenuGroup[] = [
+  {
+    label: '探索',
+    items: [
+      { to: '/', label: '首页', icon: House },
+      { to: '/books', label: '图书浏览', icon: BookOpen },
+    ],
+  },
+  {
+    label: '我的',
+    items: [
+      { to: '/my/borrows', label: '我的借阅', icon: BookCheck },
+      { to: '/profile', label: '个人中心', icon: UserRound },
+    ],
+  },
 ]
 
-const guestMenus: MenuItem[] = [{ to: '/books', label: '图书浏览', icon: BookOpen }]
+const librarianGroups: MenuGroup[] = [
+  {
+    label: '探索',
+    items: [
+      { to: '/', label: '首页', icon: House },
+      { to: '/books', label: '图书浏览', icon: BookOpen },
+    ],
+  },
+  {
+    label: '我的',
+    items: [{ to: '/profile', label: '个人中心', icon: UserRound }],
+  },
+  {
+    label: '馆员工作台',
+    items: [
+      { to: '/admin/dashboard', label: '数据看板', icon: LayoutDashboard },
+      { to: '/admin/books', label: '图书管理', icon: Library },
+      { to: '/admin/categories', label: '分类管理', icon: Tags },
+      { to: '/admin/borrows', label: '借阅管理', icon: ClipboardList },
+      { to: '/admin/users', label: '读者管理', icon: Users },
+    ],
+  },
+]
 
-const menus = computed<MenuItem[]>(() => {
-  if (!userStore.isLoggedIn) return guestMenus
-  return userStore.isLibrarian ? librarianMenus : readerMenus
+const menuGroups = computed<MenuGroup[]>(() => {
+  if (!userStore.isLoggedIn) return guestGroups
+  return userStore.isLibrarian ? librarianGroups : readerGroups
 })
 
 const displayName = computed(() => {
@@ -63,10 +103,31 @@ const avatarInitial = computed(() => {
   return name ? Array.from(name)[0]!.toUpperCase() : 'U'
 })
 
+const roleLabel = computed(() => (userStore.isLibrarian ? '馆员' : '读者'))
+
 const pageTitle = computed(() => route.meta.title ?? '图书借阅平台')
+
+const PAGE_DESCRIPTIONS: Record<string, string> = {
+  '/': '拾起一卷书，遇见下一本好书',
+  '/books': '在馆藏中挑一本喜欢的书',
+  '/my/borrows': '查看借阅记录，办理续借与归还',
+  '/profile': '管理你的个人资料与登录密码',
+  '/admin/dashboard': '馆藏、读者与借阅数据一览',
+  '/admin/books': '维护馆藏图书与上下架状态',
+  '/admin/categories': '维护图书分类与展示排序',
+  '/admin/borrows': '查看全部借阅记录并代办归还',
+  '/admin/users': '管理读者账号状态与密码',
+}
+
+const pageDescription = computed(() => {
+  if (PAGE_DESCRIPTIONS[route.path]) return PAGE_DESCRIPTIONS[route.path]!
+  if (route.path.startsWith('/books/')) return '查看图书详情与借阅状态'
+  return '拾卷 · 图书馆借阅平台'
+})
 
 function isActive(path: string): boolean {
   const current = route.path
+  if (path === '/') return current === '/'
   if (path === '/books') return current === '/books' || current.startsWith('/books/')
   return current === path || current.startsWith(`${path}/`)
 }
@@ -104,55 +165,94 @@ async function handleLogout(): Promise<void> {
 </script>
 
 <template>
-  <div class="flex min-h-screen bg-slate-50 text-slate-800">
-    <!-- 桌面端侧栏 -->
-    <aside class="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-slate-200 bg-white md:flex">
-      <router-link to="/books" class="flex items-center gap-3 px-5 py-5">
-        <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-indigo-500 text-white shadow-sm">
-          <Library :size="20" />
-        </span>
-        <span class="leading-tight">
-          <span class="block text-base font-semibold text-slate-900">图书借阅平台</span>
-          <span class="block text-xs text-slate-400">Library Platform</span>
-        </span>
-      </router-link>
+  <!-- 独立首页：不渲染侧栏与顶栏 -->
+  <RouterView v-if="route.meta.landing" />
 
-      <nav class="mt-2 flex-1 space-y-1 overflow-y-auto px-3">
-        <router-link
-          v-for="item in menus"
-          :key="item.to"
-          :to="item.to"
-          class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors"
-          :class="
-            isActive(item.to)
-              ? 'bg-blue-50 text-blue-700'
-              : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-          "
+  <!-- 业务页面外壳 -->
+  <div v-else class="flex min-h-screen bg-paper text-ink">
+    <!-- 桌面端侧栏 -->
+    <aside
+      class="sticky top-0 hidden h-screen w-[248px] shrink-0 flex-col border-r border-line/80 bg-[#fbf8f0] md:flex"
+    >
+      <RouterLink to="/" class="flex items-center gap-3 px-6 pb-5 pt-6">
+        <span
+          class="flex h-10 w-10 items-center justify-center rounded-[13px] bg-brand-800 text-paper shadow-soft"
         >
-          <component :is="item.icon" :size="18" />
-          <span>{{ item.label }}</span>
-        </router-link>
+          <BookMarked :size="20" :stroke-width="1.7" />
+        </span>
+        <span class="leading-none">
+          <span class="block font-display text-[21px] font-semibold tracking-[0.16em] text-ink">
+            拾卷
+          </span>
+          <span class="mt-1.5 block text-[9px] tracking-[0.28em] text-muted">图书馆借阅平台</span>
+        </span>
+      </RouterLink>
+
+      <div class="mx-6 h-px bg-line/80"></div>
+
+      <nav class="flex-1 overflow-y-auto px-3.5 py-5">
+        <div v-for="group in menuGroups" :key="group.label" class="mb-6 last:mb-0">
+          <p class="px-3 pb-2 text-[10px] font-semibold tracking-[0.22em] text-muted/60">
+            {{ group.label }}
+          </p>
+          <div class="space-y-0.5">
+            <router-link
+              v-for="item in group.items"
+              :key="item.to"
+              :to="item.to"
+              class="group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-medium transition-all duration-200"
+              :class="
+                isActive(item.to)
+                  ? 'bg-brand-600 text-white shadow-[0_8px_20px_-12px_rgba(32,73,58,.8)]'
+                  : 'text-ink/70 hover:bg-brand-50 hover:text-brand-800'
+              "
+            >
+              <span
+                v-if="isActive(item.to)"
+                class="absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-full bg-gold"
+              ></span>
+              <component :is="item.icon" :size="17" :stroke-width="1.8" />
+              <span>{{ item.label }}</span>
+            </router-link>
+          </div>
+        </div>
       </nav>
 
-      <div class="border-t border-slate-100 p-4">
+      <div class="border-t border-line/80 p-4">
         <template v-if="userStore.isLoggedIn">
-          <div class="flex items-center gap-3">
-            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-600 text-sm font-semibold text-white">
-              {{ avatarInitial }}
-            </span>
-            <div class="min-w-0 flex-1">
-              <p class="truncate text-sm font-medium text-slate-800">{{ displayName }}</p>
-              <p class="truncate text-xs text-slate-400">@{{ userStore.user?.username ?? '-' }}</p>
+          <div class="rounded-2xl border border-line/90 bg-card p-3.5 shadow-soft">
+            <div class="flex items-center gap-3">
+              <span
+                class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-700 font-display text-sm font-semibold text-paper"
+              >
+                {{ avatarInitial }}
+              </span>
+              <div class="min-w-0 flex-1">
+                <p class="truncate text-sm font-medium text-ink">{{ displayName }}</p>
+                <p class="mt-0.5 truncate text-[11px] text-muted">
+                  {{ roleLabel }} · @{{ userStore.user?.username ?? '-' }}
+                </p>
+              </div>
+              <button
+                type="button"
+                class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-muted transition-colors hover:bg-clay-soft hover:text-clay-ink"
+                title="退出登录"
+                @click="handleLogout"
+              >
+                <LogOut :size="15" />
+              </button>
             </div>
           </div>
         </template>
         <template v-else>
-          <p class="mb-3 text-xs leading-relaxed text-slate-500">登录后可借阅图书、查看借阅记录。</p>
+          <p class="mb-3 px-1 text-[11px] leading-relaxed text-muted">
+            登录后可借阅图书、查看借阅记录。
+          </p>
           <div class="grid grid-cols-2 gap-2">
-            <router-link :to="{ path: '/login', query: route.path === '/books' ? undefined : { redirect: route.fullPath } }" class="btn-secondary !px-2 !py-1.5 text-xs">
+            <button type="button" class="btn-secondary !px-2 !py-1.5 text-xs" @click="goLogin">
               <LogIn :size="14" />
               登录
-            </router-link>
+            </button>
             <router-link to="/register" class="btn-primary !px-2 !py-1.5 text-xs">
               <UserPlus :size="14" />
               注册
@@ -164,27 +264,38 @@ async function handleLogout(): Promise<void> {
 
     <!-- 主区域 -->
     <div class="flex min-w-0 flex-1 flex-col">
-      <header class="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-slate-200 bg-white/90 px-4 backdrop-blur md:px-6">
+      <header
+        class="sticky top-0 z-20 flex h-[72px] items-center gap-3 border-b border-line/70 bg-paper/85 px-4 backdrop-blur-xl md:px-8"
+      >
         <button
           type="button"
-          class="flex h-9 w-9 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 md:hidden"
+          class="flex h-9 w-9 items-center justify-center rounded-xl border border-line/80 bg-card text-ink/70 md:hidden"
           aria-label="打开菜单"
           @click="drawerOpen = true"
         >
-          <Menu :size="20" />
+          <Menu :size="19" />
         </button>
-        <h1 class="truncate text-base font-semibold text-slate-900 md:text-lg">{{ pageTitle }}</h1>
+        <div class="min-w-0">
+          <h1 class="truncate font-display text-[18px] font-semibold tracking-wide text-ink md:text-[20px]">
+            {{ pageTitle }}
+          </h1>
+          <p class="mt-0.5 hidden truncate text-[11px] text-muted sm:block">{{ pageDescription }}</p>
+        </div>
 
         <div class="ml-auto flex items-center gap-2 md:gap-3">
           <template v-if="userStore.isLoggedIn">
-            <el-tag :type="userStore.isLibrarian ? 'warning' : 'info'" effect="light" round size="small">
-              {{ userStore.isLibrarian ? '管理员' : '读者' }}
-            </el-tag>
+            <span
+              class="hidden rounded-full border border-brand-100 bg-brand-50 px-2.5 py-0.5 text-[11px] font-medium text-brand-700 sm:inline-flex"
+            >
+              {{ roleLabel }}
+            </span>
             <router-link
               to="/profile"
-              class="hidden items-center gap-2 rounded-lg px-2 py-1 text-sm text-slate-700 transition-colors hover:bg-slate-100 sm:flex"
+              class="hidden items-center gap-2 rounded-full px-2 py-1 text-sm text-ink/80 transition-colors hover:bg-brand-50 sm:flex"
             >
-              <span class="flex h-7 w-7 items-center justify-center rounded-full bg-blue-600 text-xs font-semibold text-white">
+              <span
+                class="flex h-7 w-7 items-center justify-center rounded-full bg-brand-700 font-display text-[11px] font-semibold text-paper"
+              >
                 {{ avatarInitial }}
               </span>
               <span class="max-w-32 truncate">{{ displayName }}</span>
@@ -195,11 +306,11 @@ async function handleLogout(): Promise<void> {
             </button>
           </template>
           <template v-else>
-            <button type="button" class="btn-secondary !px-3 !py-1.5 text-xs" @click="goLogin">
+            <button type="button" class="btn-secondary whitespace-nowrap !px-3 !py-1.5 text-xs" @click="goLogin">
               <LogIn :size="14" />
               登录
             </button>
-            <router-link to="/register" class="btn-primary !px-3 !py-1.5 text-xs">
+            <router-link to="/register" class="btn-primary hidden whitespace-nowrap !px-3 !py-1.5 text-xs sm:inline-flex">
               <UserPlus :size="14" />
               注册
             </router-link>
@@ -207,48 +318,65 @@ async function handleLogout(): Promise<void> {
         </div>
       </header>
 
-      <main class="flex-1 p-4 md:p-6">
-        <router-view />
+      <main class="flex-1 px-4 py-6 md:px-8 md:py-8">
+        <div class="mx-auto w-full max-w-[1400px]">
+          <router-view />
+        </div>
       </main>
     </div>
 
     <!-- 移动端抽屉菜单 -->
-    <el-drawer v-model="drawerOpen" direction="ltr" size="260px" :with-header="false">
+    <el-drawer v-model="drawerOpen" direction="ltr" size="270px" :with-header="false">
       <div class="flex h-full flex-col">
         <div class="flex items-center gap-3 px-2 py-3">
-          <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-indigo-500 text-white">
-            <Library :size="20" />
+          <span class="flex h-10 w-10 items-center justify-center rounded-[13px] bg-brand-800 text-paper">
+            <BookMarked :size="19" :stroke-width="1.7" />
           </span>
-          <div class="leading-tight">
-            <p class="text-base font-semibold text-slate-900">图书借阅平台</p>
-            <p class="text-xs text-slate-400">Library Platform</p>
+          <div class="leading-none">
+            <p class="font-display text-[19px] font-semibold tracking-[0.16em] text-ink">拾卷</p>
+            <p class="mt-1.5 text-[9px] tracking-[0.28em] text-muted">图书馆借阅平台</p>
           </div>
         </div>
-        <nav class="mt-2 flex-1 space-y-1">
-          <router-link
-            v-for="item in menus"
-            :key="item.to"
-            :to="item.to"
-            class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors"
-            :class="
-              isActive(item.to)
-                ? 'bg-blue-50 text-blue-700'
-                : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-            "
-          >
-            <component :is="item.icon" :size="18" />
-            <span>{{ item.label }}</span>
-          </router-link>
+
+        <nav class="mt-2 flex-1 overflow-y-auto py-2">
+          <div v-for="group in menuGroups" :key="group.label" class="mb-6 last:mb-0">
+            <p class="px-3 pb-2 text-[10px] font-semibold tracking-[0.22em] text-muted/60">
+              {{ group.label }}
+            </p>
+            <div class="space-y-0.5">
+              <router-link
+                v-for="item in group.items"
+                :key="item.to"
+                :to="item.to"
+                class="relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-medium transition-colors"
+                :class="
+                  isActive(item.to)
+                    ? 'bg-brand-600 text-white'
+                    : 'text-ink/70 hover:bg-brand-50 hover:text-brand-800'
+                "
+              >
+                <span
+                  v-if="isActive(item.to)"
+                  class="absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-full bg-gold"
+                ></span>
+                <component :is="item.icon" :size="17" :stroke-width="1.8" />
+                <span>{{ item.label }}</span>
+              </router-link>
+            </div>
+          </div>
         </nav>
-        <div class="border-t border-slate-100 pt-4">
+
+        <div class="border-t border-line/80 pt-4">
           <template v-if="userStore.isLoggedIn">
             <div class="mb-3 flex items-center gap-3">
-              <span class="flex h-9 w-9 items-center justify-center rounded-full bg-blue-600 text-sm font-semibold text-white">
+              <span
+                class="flex h-9 w-9 items-center justify-center rounded-full bg-brand-700 font-display text-sm font-semibold text-paper"
+              >
                 {{ avatarInitial }}
               </span>
               <div class="min-w-0">
-                <p class="truncate text-sm font-medium text-slate-800">{{ displayName }}</p>
-                <p class="truncate text-xs text-slate-400">@{{ userStore.user?.username ?? '-' }}</p>
+                <p class="truncate text-sm font-medium text-ink">{{ displayName }}</p>
+                <p class="truncate text-[11px] text-muted">{{ roleLabel }} · @{{ userStore.user?.username ?? '-' }}</p>
               </div>
             </div>
             <button type="button" class="btn-secondary w-full" @click="handleLogout">

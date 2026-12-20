@@ -93,7 +93,7 @@ watch(
   <div class="mx-auto max-w-5xl">
     <button
       type="button"
-      class="mb-4 inline-flex items-center gap-1.5 text-sm text-slate-500 transition-colors hover:text-blue-600"
+      class="mb-5 inline-flex items-center gap-1.5 text-sm text-muted transition-colors hover:text-brand-700"
       @click="router.push('/books')"
     >
       <ArrowLeft :size="16" />
@@ -103,11 +103,11 @@ watch(
     <div v-loading="loading" class="min-h-[360px]">
       <!-- 错误 / 不存在 / 已下架 -->
       <div v-if="errorMessage && !loading" class="card flex flex-col items-center justify-center py-16 text-center">
-        <div class="flex h-16 w-16 items-center justify-center rounded-2xl bg-rose-50 text-rose-500">
+        <div class="flex h-16 w-16 items-center justify-center rounded-[18px] bg-clay-soft text-clay-ink">
           <BookX :size="32" />
         </div>
-        <h2 class="mt-4 text-lg font-semibold text-slate-900">无法查看该图书</h2>
-        <p class="mt-2 max-w-md text-sm text-slate-500">{{ errorMessage }}</p>
+        <h2 class="mt-4 font-display text-xl font-semibold text-ink">无法查看该图书</h2>
+        <p class="mt-2 max-w-md text-sm text-muted">{{ errorMessage }}</p>
         <div class="mt-6 flex gap-3">
           <el-button @click="fetchBook">重新加载</el-button>
           <el-button type="primary" @click="router.push('/books')">返回图书列表</el-button>
@@ -115,80 +115,110 @@ watch(
       </div>
 
       <!-- 图书详情 -->
-      <div v-else-if="book" class="card !p-6 md:!p-8">
-        <div class="grid gap-8 md:grid-cols-[260px_1fr]">
-          <!-- 封面 -->
-          <div>
-            <div class="mx-auto aspect-[3/4] w-full max-w-[240px] overflow-hidden rounded-2xl shadow-lg md:max-w-none">
+      <div
+        v-else-if="book"
+        class="overflow-hidden rounded-[24px] border border-line bg-card shadow-soft"
+      >
+        <div class="grid gap-0 md:grid-cols-[300px_1fr] lg:grid-cols-[330px_1fr]">
+          <!-- 封面与库存 -->
+          <div class="bg-[#efe8db]/65 px-8 py-9 md:px-7">
+            <div
+              class="mx-auto aspect-[3/4] w-full max-w-[236px] overflow-hidden rounded-[10px] shadow-[0_20px_40px_-18px_rgba(31,42,36,.5)]"
+            >
               <BookCover :title="book.title" :cover-url="book.coverUrl" size="lg" />
             </div>
-            <div class="mt-4 rounded-xl bg-slate-50 p-4 text-sm">
+
+            <div class="mx-auto mt-6 max-w-[236px] space-y-2.5 rounded-2xl border border-line/80 bg-card/80 p-4 text-sm">
               <div class="flex items-center justify-between">
-                <span class="text-slate-500">可借库存</span>
-                <span class="font-semibold" :class="book.availableStock > 0 ? 'text-emerald-600' : 'text-rose-600'">
+                <span class="text-muted">可借库存</span>
+                <span
+                  class="font-display font-semibold"
+                  :class="book.availableStock > 0 ? 'text-brand-700' : 'text-clay-ink'"
+                >
                   {{ book.availableStock }} 册
                 </span>
               </div>
-              <div class="mt-2 flex items-center justify-between">
-                <span class="text-slate-500">馆藏总量</span>
-                <span class="font-medium text-slate-800">{{ book.totalStock }} 册</span>
+              <div class="flex items-center justify-between">
+                <span class="text-muted">馆藏总量</span>
+                <span class="font-medium text-ink">{{ book.totalStock }} 册</span>
               </div>
+              <div class="h-px bg-line/70"></div>
+              <p class="flex items-center gap-1.5 text-xs text-muted">
+                <MapPin :size="13" class="text-brand-600" />
+                {{ book.location || '馆藏位置待补充' }}
+              </p>
             </div>
           </div>
 
           <!-- 信息 -->
-          <div class="flex flex-col">
+          <div class="flex flex-col p-6 md:p-8 lg:p-9">
             <div class="flex flex-wrap items-center gap-2">
-              <el-tag :type="book.status === 1 ? 'success' : 'info'" effect="light" round>
-                {{ book.status === 1 ? '上架在售' : '已下架' }}
-              </el-tag>
-              <el-tag type="primary" effect="plain" round>{{ book.categoryName }}</el-tag>
-              <el-tag v-if="book.availableStock <= 0" type="danger" effect="light" round>库存不足</el-tag>
+              <span
+                class="inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-medium"
+                :class="book.status === 1 ? 'bg-brand-50 text-brand-700' : 'bg-paper-2 text-muted'"
+              >
+                {{ book.status === 1 ? '上架可借' : '已下架' }}
+              </span>
+              <span class="badge-soft">{{ book.categoryName }}</span>
+              <span
+                v-if="book.availableStock <= 0"
+                class="inline-flex items-center rounded-full bg-clay-soft px-2.5 py-0.5 text-[11px] font-medium text-clay-ink"
+              >
+                库存不足
+              </span>
             </div>
 
-            <h1 class="mt-3 text-2xl font-bold leading-snug text-slate-900 md:text-3xl">{{ book.title }}</h1>
-            <p class="mt-2 text-sm text-slate-600">
+            <h1 class="mt-4 font-display text-3xl font-semibold leading-[1.4] tracking-wide text-ink md:text-[34px]">
+              {{ book.title }}
+            </h1>
+
+            <p class="mt-3 text-sm text-muted">
               {{ book.author || '佚名' }}
-              <span class="mx-1.5 text-slate-300">|</span>
+              <span class="mx-2 text-line">/</span>
               {{ book.publisher || '出版社未知' }}
-              <span v-if="book.publishDate" class="mx-1.5 text-slate-300">|</span>
-              <span v-if="book.publishDate">{{ book.publishDate }}</span>
+              <template v-if="book.publishDate">
+                <span class="mx-2 text-line">/</span>
+                {{ book.publishDate }}
+              </template>
             </p>
 
-            <dl class="mt-6 grid gap-x-6 gap-y-3 rounded-xl border border-slate-100 bg-slate-50/60 p-4 text-sm sm:grid-cols-2">
+            <dl
+              class="mt-7 grid gap-x-6 gap-y-3.5 rounded-2xl border border-line/70 bg-paper-2/35 p-5 text-[13px] sm:grid-cols-2"
+            >
               <div class="flex gap-2">
-                <dt class="w-20 shrink-0 text-slate-500">ISBN</dt>
-                <dd class="font-mono text-slate-800">{{ book.isbn }}</dd>
+                <dt class="w-[4.5rem] shrink-0 text-muted">ISBN</dt>
+                <dd class="font-mono text-ink/90">{{ book.isbn }}</dd>
               </div>
               <div class="flex gap-2">
-                <dt class="w-20 shrink-0 text-slate-500">分类</dt>
-                <dd class="text-slate-800">{{ book.categoryName }}</dd>
+                <dt class="w-[4.5rem] shrink-0 text-muted">分类</dt>
+                <dd class="text-ink/90">{{ book.categoryName }}</dd>
               </div>
               <div class="flex gap-2">
-                <dt class="w-20 shrink-0 text-slate-500">出版社</dt>
-                <dd class="text-slate-800">{{ book.publisher || '—' }}</dd>
+                <dt class="w-[4.5rem] shrink-0 text-muted">出版社</dt>
+                <dd class="text-ink/90">{{ book.publisher || '—' }}</dd>
               </div>
               <div class="flex gap-2">
-                <dt class="w-20 shrink-0 text-slate-500">出版日期</dt>
-                <dd class="text-slate-800">{{ book.publishDate || '—' }}</dd>
+                <dt class="w-[4.5rem] shrink-0 text-muted">出版日期</dt>
+                <dd class="text-ink/90">{{ book.publishDate || '—' }}</dd>
               </div>
               <div class="flex gap-2">
-                <dt class="w-20 shrink-0 text-slate-500">定价</dt>
-                <dd class="font-semibold text-slate-900">{{ priceText }}</dd>
+                <dt class="w-[4.5rem] shrink-0 text-muted">定价</dt>
+                <dd class="font-display text-base font-semibold text-clay-ink">{{ priceText }}</dd>
               </div>
               <div class="flex gap-2">
-                <dt class="w-20 shrink-0 text-slate-500">馆藏位置</dt>
-                <dd class="inline-flex items-center gap-1 text-slate-800">
-                  <MapPin :size="14" class="text-slate-400" />
+                <dt class="w-[4.5rem] shrink-0 text-muted">馆藏位置</dt>
+                <dd class="inline-flex items-center gap-1 text-ink/90">
+                  <MapPin :size="13" class="text-brand-600" />
                   {{ book.location || '—' }}
                 </dd>
               </div>
             </dl>
 
-            <div class="mt-6 flex flex-wrap items-center gap-3">
+            <div class="mt-7 flex flex-wrap items-center gap-3">
               <el-button
                 type="primary"
                 size="large"
+                class="!rounded-full !px-7"
                 :loading="borrowing"
                 :disabled="!canBorrow"
                 @click="handleBorrow"
@@ -196,19 +226,19 @@ watch(
                 <BookOpen v-if="!borrowing" :size="18" class="mr-1.5" />
                 {{ borrowButtonText }}
               </el-button>
-              <span v-if="canBorrow && !userStore.isLoggedIn" class="text-sm text-slate-500">
+              <span v-if="canBorrow && !userStore.isLoggedIn" class="text-[13px] text-muted">
                 点击借阅将跳转登录，登录后自动返回本页
               </span>
-              <span v-else-if="canBorrow" class="text-sm text-slate-500">
+              <span v-else-if="canBorrow" class="text-[13px] text-muted">
                 借期 30 天，可续借 1 次（延长 14 天）
               </span>
-              <span v-else-if="book.status !== 1" class="text-sm text-slate-500">该书已下架，暂不可借阅</span>
-              <span v-else class="text-sm text-rose-500">当前无可借库存，请稍后再来</span>
+              <span v-else-if="book.status !== 1" class="text-[13px] text-muted">该书已下架，暂不可借阅</span>
+              <span v-else class="text-[13px] text-clay-ink">当前无可借库存，请稍后再来</span>
             </div>
 
-            <div class="mt-7 border-t border-slate-100 pt-5">
-              <h2 class="mb-2 text-base font-semibold text-slate-900">内容简介</h2>
-              <p class="whitespace-pre-line text-sm leading-7 text-slate-600">
+            <div class="mt-8 border-t border-line/70 pt-6">
+              <h2 class="font-display text-lg font-semibold tracking-wide text-ink">内容简介</h2>
+              <p class="mt-3 whitespace-pre-line text-sm leading-8 text-muted">
                 {{ book.summary || '暂无简介' }}
               </p>
             </div>
