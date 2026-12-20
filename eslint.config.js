@@ -33,6 +33,9 @@ export default tseslint.config(
       globals: {
         ...globals.browser,
         ...globals.node,
+        // Element Plus 函数式 API 由 unplugin-auto-import 自动注入
+        ElMessage: 'readonly',
+        ElMessageBox: 'readonly',
       },
     },
     rules: {

@@ -1,34 +1,106 @@
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
 import { useUserStore } from '@/stores/user'
 
-/** 路由表（骨架期仅首页占位） */
+/** 路由表：登录 / 注册为独立页面，其余业务页面挂在 MainLayout 下 */
 export const routes: RouteRecordRaw[] = [
   {
-    path: '/',
-    name: 'Home',
-    component: () => import('@/views/Home/index.vue'),
-    meta: { title: '首页', public: true },
+    path: '/login',
+    name: 'Login',
+    component: () => import('@/views/Login/index.vue'),
+    meta: { title: '登录', public: true, guestOnly: true },
   },
   {
-    // 捕获所有未匹配路径：骨架期复用首页占位（本阶段不提供 404 页面）
+    path: '/register',
+    name: 'Register',
+    component: () => import('@/views/Register/index.vue'),
+    meta: { title: '注册', public: true, guestOnly: true },
+  },
+  {
+    path: '/',
+    component: () => import('@/layouts/MainLayout.vue'),
+    redirect: '/books',
+    children: [
+      {
+        path: 'books',
+        name: 'Books',
+        component: () => import('@/views/Books/index.vue'),
+        meta: { title: '图书浏览', public: true },
+      },
+      {
+        path: 'books/:id',
+        name: 'BookDetail',
+        component: () => import('@/views/BookDetail/index.vue'),
+        meta: { title: '图书详情', public: true },
+      },
+      {
+        path: 'my/borrows',
+        name: 'MyBorrows',
+        component: () => import('@/views/MyBorrows/index.vue'),
+        meta: { title: '我的借阅', requiresAuth: true },
+      },
+      {
+        path: 'profile',
+        name: 'Profile',
+        component: () => import('@/views/Profile/index.vue'),
+        meta: { title: '个人中心', requiresAuth: true },
+      },
+      {
+        path: 'admin/dashboard',
+        name: 'AdminDashboard',
+        component: () => import('@/views/admin/Dashboard/index.vue'),
+        meta: { title: '数据看板', requiresAuth: true, roles: ['LIBRARIAN'] },
+      },
+      {
+        path: 'admin/books',
+        name: 'AdminBookManage',
+        component: () => import('@/views/admin/BookManage/index.vue'),
+        meta: { title: '图书管理', requiresAuth: true, roles: ['LIBRARIAN'] },
+      },
+      {
+        path: 'admin/categories',
+        name: 'AdminCategoryManage',
+        component: () => import('@/views/admin/CategoryManage/index.vue'),
+        meta: { title: '分类管理', requiresAuth: true, roles: ['LIBRARIAN'] },
+      },
+      {
+        path: 'admin/borrows',
+        name: 'AdminBorrowManage',
+        component: () => import('@/views/admin/BorrowManage/index.vue'),
+        meta: { title: '借阅管理', requiresAuth: true, roles: ['LIBRARIAN'] },
+      },
+      {
+        path: 'admin/users',
+        name: 'AdminUserManage',
+        component: () => import('@/views/admin/UserManage/index.vue'),
+        meta: { title: '读者管理', requiresAuth: true, roles: ['LIBRARIAN'] },
+      },
+    ],
+  },
+  {
+    path: '/403',
+    name: 'Forbidden',
+    component: () => import('@/views/Forbidden/index.vue'),
+    meta: { title: '无权限访问', public: true },
+  },
+  {
     path: '/:pathMatch(.*)*',
     name: 'NotFound',
-    component: () => import('@/views/Home/index.vue'),
+    component: () => import('@/views/NotFound/index.vue'),
     meta: { title: '页面不存在', public: true },
   },
 ]
 
 /**
  * 防开放重定向：只允许站内相对路径。
- * 必须以 `/` 开头且不以 `//` 开头，不含 `://` 与反斜杠/控制字符；否则回退 `/`。
+ * 必须以 `/` 开头且不以 `//` 开头，不含 `://` 与反斜杠/控制字符；否则回退 `/books`。
  */
 export function sanitizeRedirect(raw: unknown): string {
-  if (typeof raw !== 'string') return '/'
+  if (typeof raw !== 'string') return '/books'
   const value = raw.trim()
-  if (!value.startsWith('/') || value.startsWith('//')) return '/'
-  if (value.includes('://') || value.includes('\\')) return '/'
+  if (!value.startsWith('/') || value.startsWith('//')) return '/books'
+  if (value.includes('://') || value.includes('\\')) return '/books'
   // eslint-disable-next-line no-control-regex
-  if (/[\u0000-\u001f\u007f]/.test(value)) return '/'
+  if (/[\u0000-\u001f\u007f]/.test(value)) return '/books'
   return value
 }
 
@@ -38,30 +110,41 @@ const router = createRouter({
   scrollBehavior: () => ({ top: 0 }),
 })
 
-router.beforeEach((to) => {
+router.beforeEach(async (to) => {
   const userStore = useUserStore()
   const hasToken = Boolean(userStore.token)
 
-  // 登录页尚未实现（无对应路由），此处仅预留守卫逻辑并避免死循环
-  if (to.path === '/login') {
-    if (hasToken) {
-      return sanitizeRedirect(to.query.redirect)
-    }
-    return true
+  // ① guestOnly 且已登录：回跳 redirect（默认 /books）
+  if (to.meta.guestOnly && hasToken) {
+    return sanitizeRedirect(to.query.redirect)
   }
 
-  // 公开页面直接放行
-  if (to.meta.public === true) return true
+  // ② 需要登录但无 token：跳登录页并携带回跳地址
+  if (to.meta.requiresAuth && !hasToken) {
+    return { path: '/login', query: { redirect: to.fullPath } }
+  }
 
-  // 已登录放行
-  if (hasToken) return true
+  // ③ 有 token 且路由限定了角色：确保用户信息已加载并校验角色
+  const allowedRoles = to.meta.roles
+  if (hasToken && allowedRoles && allowedRoles.length > 0) {
+    if (!userStore.user) {
+      const me = await userStore.loadMe()
+      if (!me) {
+        return { path: '/login', query: { redirect: to.fullPath } }
+      }
+    }
+    const currentRole = userStore.role
+    if (!currentRole || !allowedRoles.includes(currentRole)) {
+      return '/403'
+    }
+  }
 
-  // 未登录跳转登录页，并携带站内回跳地址（由 vue-router 负责 URL 编码）
-  return { path: '/login', query: { redirect: to.fullPath } }
+  // ④ 其余放行
+  return true
 })
 
 router.afterEach((to) => {
-  document.title = to.meta.title ? `${to.meta.title} - final exam homework` : 'final exam homework'
+  document.title = to.meta.title ? `${to.meta.title} - 图书借阅平台` : '图书借阅平台'
 })
 
 export default router

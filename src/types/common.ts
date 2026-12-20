@@ -17,11 +17,16 @@ export interface PageQuery {
   size: number
 }
 
-/** 用户资料占位接口（登录/鉴权实现后补齐字段） */
+export type UserRole = 'READER' | 'LIBRARIAN'
+
+/** 用户资料（字段与后端 UserVO 对齐） */
 export interface UserProfile {
-  id: number | string
+  id: number
   username: string
-  nickname?: string
-  avatar?: string
-  email?: string
+  realName: string | null
+  phone: string | null
+  email: string | null
+  role: UserRole
+  status: 0 | 1
+  createTime: string
 }
