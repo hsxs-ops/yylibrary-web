@@ -1,6 +1,12 @@
 # final exam homework · Web
 
-课程大作业「final exam homework」**图书馆借阅平台**的前端仓库（Vue 3 + TypeScript + Vite）。已实现完整业务页面：图书浏览/检索/详情、登录/注册、在线借阅、我的借阅（续借/归还）、个人中心（资料/改密）、管理端（数据概览、图书管理、分类管理、借阅管理、读者管理）以及 403/404 页，共 13 个页面；对接后端 28 个业务接口。
+课程大作业「final exam homework」**图书馆借阅平台**的前端仓库（Vue 3 + TypeScript + Vite）。已实现完整业务页面与首页：首页（品牌介绍 / 功能 / 借阅规则 / 角色入口）、图书浏览/检索/详情、登录/注册、在线借阅、我的借阅（续借/归还）、个人中心（资料/改密）、管理端（数据概览、图书管理、分类管理、借阅管理、读者管理）以及 403/404 页，共 14 个页面；对接后端 28 个业务接口。视觉主题为「纸页与墨绿」编辑风（暖纸底 `#F6F2E9` + 墨绿主色 `#3C7660` + 宋体衬线标题），不加载外部字体。
+
+## 设计系统
+
+- 设计 token 定义在 `src/style.css` 的 `@theme` 中：`brand-50…950`、`paper` / `paper-2` / `card`、`ink` / `muted` / `line`、`clay` / `clay-ink`（文字用深陶土色，满足对比度）/ `gold`、`font-display`（宋体衬线）、柔和暖阴影。
+- Element Plus 通过 `:root:root` CSS 变量覆盖换肤，组件覆盖写在非分层区域；Tailwind v4 与 EP 分层关系见 `style.css` 顶部注释。
+- 图书封面占位由 `BookCover.vue` + `utils/cover.ts` 生成（低饱和文学色系、内框、衬线书名、馆藏编号），`cover_url` 有值时优先展示图片。
 
 ## 技术栈
 
@@ -16,7 +22,7 @@
 | 图标 | `@lucide/vue` |
 | HTTP | axios（仅 `src/utils/request.ts` 可直接引入） |
 | 代码检查 | ESLint flat config（`@eslint/js` + `typescript-eslint` + `eslint-plugin-vue`） |
-| 人机校验 | Cloudflare Turnstile（占位封装，未配置 site key 时不加载） |
+| 人机校验 | Cloudflare Turnstile（登录页已接入：渲染组件并把 token 随登录请求提交；未配置 site key 时不加载脚本、不渲染、不要求验证） |
 | 对象存储 | Cloudflare R2（仅提供 URL 拼接工具） |
 
 ## 本地启动
@@ -26,7 +32,7 @@
 ```bash
 pnpm install
 pnpm dev          # 开发服务器 http://localhost:5173，/api 代理到 http://localhost:8080
-pnpm build        # vue-tsc -b && vite build，产物在 dist/
+pnpm build        # vite build && vue-tsc -b（先生成自动导入类型声明，再做类型检查；不可颠倒）
 pnpm preview      # 预览构建产物
 pnpm type-check   # 仅类型检查
 pnpm lint         # ESLint 检查
@@ -59,16 +65,16 @@ web/
 └─ src/
    ├─ main.ts                     # 应用入口：Pinia、Router、样式
    ├─ App.vue                     # 根组件（el-config-provider 中文 + router-view）
-   ├─ style.css                   # Tailwind v4 入口 + 基础样式 + .card/.btn-*/.input-field
+   ├─ style.css                   # Tailwind v4 入口 + @theme 设计 token + EP 换肤 + .card/.btn-*/.input-field
    ├─ api/                        # 接口模块：auth / books / borrows / categories / stats / admin / health
    ├─ components/common/          # 通用组件（TurnstileWidget、BookCover）
    ├─ composables/                # 组合式函数（useTurnstile）
-   ├─ layouts/MainLayout.vue      # 顶栏 + 侧边导航（管理端菜单按角色显示）
+   ├─ layouts/MainLayout.vue      # 顶栏 + 侧边导航（按角色分组；route.meta.landing 时只渲染裸 RouterView）
    ├─ router/index.ts             # 路由表、全局守卫（登录/角色）、sanitizeRedirect、标题设置
    ├─ stores/                     # Pinia：persistence / user / app
    ├─ types/                      # ApiResponse、PageResult、RouteMeta 扩展、业务类型等
    ├─ utils/                      # request.ts（唯一 axios 入口）、mediaUrl.ts、borrow.ts、cover.ts
-   └─ views/                      # Login、Register、Books、BookDetail、MyBorrows、Profile、Forbidden、NotFound、admin/{Dashboard,BookManage,CategoryManage,BorrowManage,UserManage}
+   └─ views/                      # Home、Login、Register、Books、BookDetail、MyBorrows、Profile、Forbidden、NotFound、admin/{Dashboard,BookManage,CategoryManage,BorrowManage,UserManage}
 ```
 
 ## 关键约定
@@ -77,9 +83,9 @@ web/
 - `src/utils/request.ts` 是**唯一**允许 `import axios` 的文件；其他模块只能通过它发请求。
 - 需鉴权请求默认携带 `Authorization: Bearer <token>`（`requireAuth` 默认 `true`，公开接口传 `false`）。
 - 401（HTTP 401 或业务 `code === 401`）且需鉴权时：清空 `user` store 会话并跳转 `/login?redirect=<当前路径>`；403 仅提示错误信息，不清会话。
-- 路由守卫：`guestOnly`（登录/注册）已登录时回跳 `redirect`；`requiresAuth` 未登录跳登录页并带 `redirect`；`roles`（`LIBRARIAN`）不满足时进入 `/403`；登录后按角色回跳（管理员默认 `/admin/dashboard`，读者默认 `/books`）。`/` 重定向到 `/books`。
+- 路由守卫：`guestOnly`（登录/注册）已登录时回跳 `redirect`；`requiresAuth` 未登录跳登录页并带 `redirect`；`roles`（`LIBRARIAN`）不满足时进入 `/403`；登录后按角色回跳（管理员默认 `/admin/dashboard`，读者默认 `/books`）。`/` 为公开首页（`meta.landing`，独立导航，不渲染侧栏），从首页进入 `/books`、`/my/borrows`、`/admin/dashboard` 等业务页。
 - `redirect` 经 `sanitizeRedirect()` 校验，仅允许站内相对路径，防止开放重定向。
-- 路由 `meta.title` 自动设置 `document.title` 为 `<title> - final exam homework`。
+- 路由 `meta.title` 自动设置 `document.title` 为 `<title> - 图书借阅平台`。
 - `src/auto-imports.d.ts`、`src/components.d.ts` 由插件在 dev/build 时自动生成，已加入 `.gitignore`。
 
 ## 部署说明
@@ -107,5 +113,5 @@ web/
 
 ## 待办（TODO）
 
-1. R2 与 Turnstile 真实密钥及业务接入（当前图书封面使用书名首字渐变色占位）。
+1. R2 与 Turnstile 真实密钥及业务接入（当前图书封面使用 `BookCover.vue` 占位书封；登录/注册已接入可选 Turnstile，配置 site key 即启用）。
 2. 补充对话截图与根目录 `AI-CONVERSATION.md` / `.txt` 记录。
