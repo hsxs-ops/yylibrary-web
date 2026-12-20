@@ -35,7 +35,7 @@ jobs:
 
       - name: Build
         env:
-          # TODO: 后端根域名确定后，在仓库 Secrets 中配置真实的 VITE_API_BASE_URL
+          # 仓库 Secrets 中配置 VITE_API_BASE_URL=https://libraryapi.20261020.xyz
           VITE_API_BASE_URL: ${{ secrets.VITE_API_BASE_URL }}
           VITE_CLOUDFLARE_TURNSTILE_SITE_KEY: ${{ secrets.VITE_CLOUDFLARE_TURNSTILE_SITE_KEY }}
           VITE_R2_PUBLIC_URL: ${{ secrets.VITE_R2_PUBLIC_URL }}

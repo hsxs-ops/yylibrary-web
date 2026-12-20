@@ -39,7 +39,7 @@ pnpm lint:fix     # ESLint 自动修复
 
 | 变量 | 说明 | 示例 |
 |------|------|------|
-| `VITE_API_BASE_URL` | 后端根地址 | `https://BACKEND_ROOT_DOMAIN`（**TODO：待后端域名确定后替换**） |
+| `VITE_API_BASE_URL` | 后端根地址 | `https://libraryapi.20261020.xyz` |
 | `VITE_CLOUDFLARE_TURNSTILE_SITE_KEY` | Turnstile site key，留空则不加载脚本、不渲染组件 | 空 |
 | `VITE_R2_PUBLIC_URL` | R2 公开访问域名，用于 `resolvePublicUrl()` 拼接媒体地址 | 空 |
 
@@ -82,17 +82,17 @@ web/
 
 ## 部署说明
 
-前端生产域名为 **`https://20261020.xyz`**，由 Caddy 托管静态产物并把 `/api/*` 反代到后端 `127.0.0.1:8080`。
+前端生产域名为 **`https://20261020.xyz`**，由 Caddy 托管静态产物；后端域名为 **`https://libraryapi.20261020.xyz`**，由 Caddy 反代到 `127.0.0.1:8080`。
 
 - 服务器静态目录：`/var/www/final-exam-homework/web`（属主 `caddy:caddy`）。
-- Caddy 配置模板见 `deploy/Caddyfile`，**TODO**：`BACKEND_ROOT_DOMAIN` 待后端域名确定后替换（`# TODO: 替换为真实后端域名`）。
+- Caddy 配置模板见 `deploy/Caddyfile`：`20261020.xyz` 托管前端静态产物，`libraryapi.20261020.xyz` 反代后端。
 - CI 工作流 `.github/workflows/deploy.yml`：推送到 `main` 或手动触发 → 安装依赖 → Lint → 构建 → 打包 `web-dist.tar.gz` → 通过 SSH 上传并解压到服务器目录 → 重新加载 Caddy → 访问 `https://20261020.xyz` 验证。
 
 ### GitHub Actions Secrets 清单
 
 | Secret | 说明 |
 |--------|------|
-| `VITE_API_BASE_URL` | 后端根地址（**TODO：`BACKEND_ROOT_DOMAIN` 待确定**） |
+| `VITE_API_BASE_URL` | 后端根地址：`https://libraryapi.20261020.xyz` |
 | `VITE_CLOUDFLARE_TURNSTILE_SITE_KEY` | Turnstile site key（可留空） |
 | `VITE_R2_PUBLIC_URL` | R2 公开访问域名（可留空） |
 | `DEPLOY_HOST` | 部署服务器地址 |
@@ -102,6 +102,5 @@ web/
 
 ## 待办（TODO）
 
-1. `BACKEND_ROOT_DOMAIN`：后端真实域名确定后，更新 `.env.example`、`deploy/Caddyfile`、README 与 GitHub Secrets 中的 `VITE_API_BASE_URL`。
-2. 登录 / 鉴权：`/login` 页面、登录接口、守卫联调。
-3. R2 与 Turnstile 真实密钥及业务接入。
+1. 登录 / 鉴权：`/login` 页面、登录接口、守卫联调。
+2. R2 与 Turnstile 真实密钥及业务接入。
