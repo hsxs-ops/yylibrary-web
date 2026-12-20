@@ -1,0 +1,13 @@
+20261020.xyz {
+    encode gzip zstd
+
+    root * /var/www/final-exam-homework/web
+    try_files {path} /index.html
+    file_server
+}
+
+# TODO: 后端根域名确定后替换 BACKEND_ROOT_DOMAIN
+BACKEND_ROOT_DOMAIN {
+    encode gzip zstd
+    reverse_proxy 127.0.0.1:8080
+}
