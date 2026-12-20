@@ -101,7 +101,7 @@ web/
 | Secret | 说明 |
 |--------|------|
 | `VITE_API_BASE_URL` | 后端根地址：`https://libraryapi.20261020.xyz` |
-| `VITE_CLOUDFLARE_TURNSTILE_SITE_KEY` | Turnstile site key（可留空） |
+| `VITE_CLOUDFLARE_TURNSTILE_SITE_KEY` | Turnstile site key（可留空；配置后登录页显示人机验证组件并要求通过校验，需与服务端 `TURNSTILE_SECRET_KEY` 成对使用） |
 | `VITE_R2_PUBLIC_URL` | R2 公开访问域名（可留空） |
 | `DEPLOY_HOST` | 部署服务器地址 |
 | `DEPLOY_PORT` | SSH 端口（留空时默认 22） |
@@ -113,5 +113,5 @@ web/
 
 ## 待办（TODO）
 
-1. R2 与 Turnstile 真实密钥及业务接入（当前图书封面使用 `BookCover.vue` 占位书封；登录/注册已接入可选 Turnstile，配置 site key 即启用）。
+1. R2 真实密钥与上传业务接入 / Turnstile 生产密钥替换（当前图书封面使用 `BookCover.vue` 占位书封；登录页已接入可选 Cloudflare Turnstile 人机验证，前后端同时配置密钥即启用，注册页暂未接入）。
 2. 补充对话截图与根目录 `AI-CONVERSATION.md` / `.txt` 记录。
