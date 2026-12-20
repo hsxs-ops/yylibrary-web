@@ -1,6 +1,6 @@
 # final exam homework · Web
 
-课程大作业「final exam homework」的前端仓库（Vue 3 + TypeScript + Vite）。当前阶段仅搭建工程骨架：目录结构、技术栈、请求封装、状态管理、路由守卫、部署配置与首页占位，**不包含任何业务页面与业务功能**。
+课程大作业「final exam homework」**图书馆借阅平台**的前端仓库（Vue 3 + TypeScript + Vite）。已实现完整业务页面：图书浏览/检索/详情、登录/注册、在线借阅、我的借阅（续借/归还）、个人中心（资料/改密）、管理端（数据概览、图书管理、分类管理、借阅管理、读者管理）以及 403/404 页，共 13 个页面；对接后端 28 个业务接口。
 
 ## 技术栈
 
@@ -60,14 +60,15 @@ web/
    ├─ main.ts                     # 应用入口：Pinia、Router、样式
    ├─ App.vue                     # 根组件（el-config-provider 中文 + router-view）
    ├─ style.css                   # Tailwind v4 入口 + 基础样式 + .card/.btn-*/.input-field
-   ├─ api/                        # 接口模块（health 示例 + 统一导出）
-   ├─ components/common/          # 通用组件（TurnstileWidget）
+   ├─ api/                        # 接口模块：auth / books / borrows / categories / stats / admin / health
+   ├─ components/common/          # 通用组件（TurnstileWidget、BookCover）
    ├─ composables/                # 组合式函数（useTurnstile）
-   ├─ router/index.ts             # 路由表、守卫、sanitizeRedirect、标题设置
+   ├─ layouts/MainLayout.vue      # 顶栏 + 侧边导航（管理端菜单按角色显示）
+   ├─ router/index.ts             # 路由表、全局守卫（登录/角色）、sanitizeRedirect、标题设置
    ├─ stores/                     # Pinia：persistence / user / app
-   ├─ types/                      # ApiResponse、PageResult、RouteMeta 扩展等
-   ├─ utils/                      # request.ts（唯一 axios 入口）、mediaUrl.ts
-   └─ views/Home/index.vue        # 骨架占位首页（仅 health 连通性检查）
+   ├─ types/                      # ApiResponse、PageResult、RouteMeta 扩展、业务类型等
+   ├─ utils/                      # request.ts（唯一 axios 入口）、mediaUrl.ts、borrow.ts、cover.ts
+   └─ views/                      # Login、Register、Books、BookDetail、MyBorrows、Profile、Forbidden、NotFound、admin/{Dashboard,BookManage,CategoryManage,BorrowManage,UserManage}
 ```
 
 ## 关键约定
@@ -75,7 +76,8 @@ web/
 - 后端统一响应：`{ code, message, data }`，`code === 0` 成功；`request<T>()` 返回整个 `ApiResponse<T>`，`requestData<T>()` 返回 `data`。
 - `src/utils/request.ts` 是**唯一**允许 `import axios` 的文件；其他模块只能通过它发请求。
 - 需鉴权请求默认携带 `Authorization: Bearer <token>`（`requireAuth` 默认 `true`，公开接口传 `false`）。
-- 401（HTTP 401 或业务 `code === 401`）且需鉴权时：清空 `user` store 会话并跳转 `/login?redirect=<当前路径>`。本阶段无 `/login` 页面与路由，守卫已预留逻辑并避免死循环。
+- 401（HTTP 401 或业务 `code === 401`）且需鉴权时：清空 `user` store 会话并跳转 `/login?redirect=<当前路径>`；403 仅提示错误信息，不清会话。
+- 路由守卫：`guestOnly`（登录/注册）已登录时回跳 `redirect`；`requiresAuth` 未登录跳登录页并带 `redirect`；`roles`（`LIBRARIAN`）不满足时进入 `/403`；登录后按角色回跳（管理员默认 `/admin/dashboard`，读者默认 `/books`）。`/` 重定向到 `/books`。
 - `redirect` 经 `sanitizeRedirect()` 校验，仅允许站内相对路径，防止开放重定向。
 - 路由 `meta.title` 自动设置 `document.title` 为 `<title> - final exam homework`。
 - `src/auto-imports.d.ts`、`src/components.d.ts` 由插件在 dev/build 时自动生成，已加入 `.gitignore`。
@@ -100,7 +102,10 @@ web/
 | `DEPLOY_USER` | SSH 登录用户（需具备免密 sudo 权限执行部署脚本） |
 | `DEPLOY_SSH_KEY_B64` | 部署私钥的 base64 编码（`base64 -w0 deploy_key`） |
 
+- 流量入口：阿里云对未备案域名直接回源 80/443 会拦截（`403 Non-compliance ICP Filing`），因此 Cloudflare 上两个域名均为 **Proxied CNAME → Cloudflare Tunnel**（`e482e44a-1001-4da3-95f2-1232bb861557.cfargotunnel.com`），Tunnel ingress 回源 `https://127.0.0.1:443`（宿主机 Caddy 负责 Let's Encrypt 证书与反代）。
+- 部署流程 `deploy.yml` 已加 `timeout-minutes: 20` 与 SSH `ConnectTimeout` / 保活参数，服务器不可达时快速失败而非挂起。
+
 ## 待办（TODO）
 
-1. 登录 / 鉴权：`/login` 页面、登录接口、守卫联调。
-2. R2 与 Turnstile 真实密钥及业务接入。
+1. R2 与 Turnstile 真实密钥及业务接入（当前图书封面使用书名首字渐变色占位）。
+2. 补充对话截图与根目录 `AI-CONVERSATION.md` / `.txt` 记录。
