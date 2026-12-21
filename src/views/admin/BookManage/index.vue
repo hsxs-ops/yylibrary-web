@@ -404,7 +404,7 @@ onMounted(() => {
       </div>
 
       <el-table v-loading="loading" :data="books" stripe row-key="id" class="w-full">
-        <el-table-column label="图书" min-width="200">
+        <el-table-column label="图书" min-width="190">
           <template #default="{ row }">
             <div class="flex items-center gap-3">
               <div class="h-12 w-9 shrink-0 overflow-hidden rounded-md shadow-sm">
@@ -419,7 +419,7 @@ onMounted(() => {
         </el-table-column>
         <el-table-column prop="isbn" label="ISBN" min-width="128" show-overflow-tooltip />
         <el-table-column prop="categoryName" label="分类" width="88" />
-        <el-table-column label="电子书" width="72" align="center">
+        <el-table-column label="电子书" width="86" align="center">
           <template #default="{ row }">
             <el-tag v-if="row.hasEbook" type="warning" effect="light" round size="small">电子书</el-tag>
             <span v-else class="text-muted/60">—</span>
