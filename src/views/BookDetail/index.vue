@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ArrowLeft, BookOpen, BookX, MapPin } from '@lucide/vue'
+import { ArrowLeft, BookOpen, BookOpenText, BookX, MapPin } from '@lucide/vue'
 import BookCover from '@/components/common/BookCover.vue'
 import { getBook } from '@/api/books'
 import { borrowBook } from '@/api/borrows'
@@ -161,6 +161,13 @@ watch(
               </span>
               <span class="badge-soft">{{ book.categoryName }}</span>
               <span
+                v-if="book.hasEbook"
+                class="inline-flex items-center gap-1 rounded-full bg-gold-soft px-2.5 py-0.5 text-[11px] font-medium text-[#8a6b24]"
+              >
+                <BookOpenText :size="12" />
+                支持电子书
+              </span>
+              <span
                 v-if="book.availableStock <= 0"
                 class="inline-flex items-center rounded-full bg-clay-soft px-2.5 py-0.5 text-[11px] font-medium text-clay-ink"
               >
@@ -213,6 +220,28 @@ watch(
                 </dd>
               </div>
             </dl>
+
+            <!-- 电子书在线阅读入口 -->
+            <div
+              v-if="book.hasEbook"
+              class="mt-7 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-brand-100 bg-brand-50/70 p-4"
+            >
+              <div class="flex items-center gap-3">
+                <span
+                  class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-600 text-white"
+                >
+                  <BookOpenText :size="19" />
+                </span>
+                <div>
+                  <p class="font-display text-sm font-semibold text-ink">本书支持在线阅读</p>
+                  <p class="mt-0.5 text-xs text-muted">无需借阅，打开即可逐章阅读</p>
+                </div>
+              </div>
+              <RouterLink :to="`/ebooks/${book.id}`" class="btn-primary">
+                <BookOpenText :size="15" />
+                在线阅读
+              </RouterLink>
+            </div>
 
             <div class="mt-7 flex flex-wrap items-center gap-3">
               <el-button

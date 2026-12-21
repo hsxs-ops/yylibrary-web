@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { BookOpen, RotateCcw, Search } from '@lucide/vue'
+import { BookOpen, BookOpenText, RotateCcw, Search } from '@lucide/vue'
 import BookCover from '@/components/common/BookCover.vue'
 import { getBooks } from '@/api/books'
 import { getCategories } from '@/api/categories'
@@ -97,9 +97,15 @@ onMounted(() => {
         <h2 class="mt-2 font-display text-3xl font-semibold tracking-wide text-ink">馆藏图书</h2>
         <p class="mt-2 text-sm text-muted">共找到 {{ total }} 本图书，挑一本喜欢的开始阅读吧</p>
       </div>
-      <div class="hidden text-right sm:block">
-        <p class="font-display text-3xl font-semibold text-brand-700">{{ total }}</p>
-        <p class="mt-1 text-[11px] tracking-[0.14em] text-muted">本馆藏</p>
+      <div class="flex items-center gap-4">
+        <RouterLink to="/ebooks" class="btn-secondary">
+          <BookOpenText :size="15" />
+          电子书房
+        </RouterLink>
+        <div class="hidden text-right sm:block">
+          <p class="font-display text-3xl font-semibold text-brand-700">{{ total }}</p>
+          <p class="mt-1 text-[11px] tracking-[0.14em] text-muted">本馆藏</p>
+        </div>
       </div>
     </div>
 
@@ -163,6 +169,12 @@ onMounted(() => {
               "
             >
               {{ book.availableStock > 0 ? `可借 ${book.availableStock}` : '已借完' }}
+            </span>
+            <span
+              v-if="book.hasEbook"
+              class="absolute right-3 top-3 inline-flex items-center rounded-full border border-gold/40 bg-gold-soft/95 px-2.5 py-0.5 text-[11px] font-medium text-[#8a6b24] shadow-sm backdrop-blur"
+            >
+              电子书
             </span>
           </div>
 

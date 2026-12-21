@@ -16,6 +16,13 @@ export const routes: RouteRecordRaw[] = [
     meta: { title: '注册', public: true, guestOnly: true },
   },
   {
+    // 在线阅读器：独立沉浸式页面，不挂载 MainLayout（与 /ebooks 列表互不冲突）
+    path: '/ebooks/:bookId',
+    name: 'EbookReader',
+    component: () => import('@/views/EbookReader/index.vue'),
+    meta: { title: '在线阅读', public: true },
+  },
+  {
     path: '/',
     component: () => import('@/layouts/MainLayout.vue'),
     children: [
@@ -36,6 +43,12 @@ export const routes: RouteRecordRaw[] = [
         name: 'BookDetail',
         component: () => import('@/views/BookDetail/index.vue'),
         meta: { title: '图书详情', public: true },
+      },
+      {
+        path: 'ebooks',
+        name: 'Ebooks',
+        component: () => import('@/views/Ebooks/index.vue'),
+        meta: { title: '电子书', public: true },
       },
       {
         path: 'my/borrows',

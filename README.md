@@ -1,6 +1,6 @@
 # final exam homework · Web
 
-课程大作业「final exam homework」**图书馆借阅平台**的前端仓库（Vue 3 + TypeScript + Vite）。已实现完整业务页面与首页：首页（品牌介绍 / 功能 / 借阅规则 / 角色入口）、图书浏览/检索/详情、登录/注册、在线借阅、我的借阅（续借/归还）、个人中心（资料/改密）、管理端（数据概览、图书管理、分类管理、借阅管理、读者管理）以及 403/404 页，共 14 个页面；对接后端 28 个业务接口。视觉主题为「纸页与墨绿」编辑风（暖纸底 `#F6F2E9` + 墨绿主色 `#3C7660` + 宋体衬线标题），不加载外部字体。
+课程大作业「final exam homework」**图书馆借阅平台**的前端仓库（Vue 3 + TypeScript + Vite）。已实现完整业务页面与首页：首页（品牌介绍 / 功能 / 借阅规则 / 角色入口）、图书浏览/检索/详情、电子书列表与在线阅读器、登录/注册、在线借阅、我的借阅（续借/归还）、个人中心（资料/改密）、管理端（数据概览、图书管理含封面上传与上下架、分类管理、借阅管理、读者管理）以及 403/404 页，共 16 个页面；对接后端 32 个业务接口。视觉主题为「纸页与墨绿」编辑风（暖纸底 `#F6F2E9` + 墨绿主色 `#3C7660` + 宋体衬线标题），不加载外部字体。
 
 ## 设计系统
 
@@ -23,7 +23,7 @@
 | HTTP | axios（仅 `src/utils/request.ts` 可直接引入） |
 | 代码检查 | ESLint flat config（`@eslint/js` + `typescript-eslint` + `eslint-plugin-vue`） |
 | 人机校验 | Cloudflare Turnstile（登录页已接入：渲染组件并把 token 随登录请求提交；未配置 site key 时不加载脚本、不渲染、不要求验证） |
-| 对象存储 | Cloudflare R2（仅提供 URL 拼接工具） |
+| 对象存储 | Cloudflare R2（`VITE_R2_PUBLIC_URL` 拼接媒体地址；管理端封面上传由后端写入 R2 并返回公网 URL） |
 
 ## 本地启动
 
@@ -66,15 +66,15 @@ web/
    ├─ main.ts                     # 应用入口：Pinia、Router、样式
    ├─ App.vue                     # 根组件（el-config-provider 中文 + router-view）
    ├─ style.css                   # Tailwind v4 入口 + @theme 设计 token + EP 换肤 + .card/.btn-*/.input-field
-   ├─ api/                        # 接口模块：auth / books / borrows / categories / stats / admin / health
+   ├─ api/                        # 接口模块：auth / books / ebooks / borrows / categories / stats / admin / health
    ├─ components/common/          # 通用组件（TurnstileWidget、BookCover）
    ├─ composables/                # 组合式函数（useTurnstile）
    ├─ layouts/MainLayout.vue      # 顶栏 + 侧边导航（按角色分组；route.meta.landing 时只渲染裸 RouterView）
    ├─ router/index.ts             # 路由表、全局守卫（登录/角色）、sanitizeRedirect、标题设置
    ├─ stores/                     # Pinia：persistence / user / app
-   ├─ types/                      # ApiResponse、PageResult、RouteMeta 扩展、业务类型等
+   ├─ types/                      # ApiResponse、PageResult、RouteMeta 扩展、业务类型（含 ebook）等
    ├─ utils/                      # request.ts（唯一 axios 入口）、mediaUrl.ts、borrow.ts、cover.ts
-   └─ views/                      # Home、Login、Register、Books、BookDetail、MyBorrows、Profile、Forbidden、NotFound、admin/{Dashboard,BookManage,CategoryManage,BorrowManage,UserManage}
+   └─ views/                      # Home、Login、Register、Books、BookDetail、Ebooks、EbookReader、MyBorrows、Profile、Forbidden、NotFound、admin/{Dashboard,BookManage,CategoryManage,BorrowManage,UserManage}
 ```
 
 ## 关键约定
@@ -86,6 +86,8 @@ web/
 - 路由守卫：`guestOnly`（登录/注册）已登录时回跳 `redirect`；`requiresAuth` 未登录跳登录页并带 `redirect`；`roles`（`LIBRARIAN`）不满足时进入 `/403`；登录后按角色回跳（管理员默认 `/admin/dashboard`，读者默认 `/books`）。`/` 为公开首页（`meta.landing`，独立导航，不渲染侧栏），从首页进入 `/books`、`/my/borrows`、`/admin/dashboard` 等业务页。
 - `redirect` 经 `sanitizeRedirect()` 校验，仅允许站内相对路径，防止开放重定向。
 - 路由 `meta.title` 自动设置 `document.title` 为 `<title> - 图书借阅平台`。
+- 电子书：`/ebooks` 挂在 MainLayout 下（语言筛选 全部/中文/英文 + 关键字搜索）；`/ebooks/:bookId` 为顶层独立沉浸式阅读器（不挂 MainLayout），支持字号 14–28px、纸白/米黄/夜间三种主题、桌面目录栏与移动端目录浮层、上一章/下一章、`?chapter=` 同步，并按书在 localStorage 记忆字号/主题/最后章节；正文为后端白名单清洗后的 HTML，通过 `v-html` 渲染。
+- 管理端图书管理：封面上传（jpg/png/webp ≤ 2MB，`POST /api/admin/uploads/cover` 返回 R2 公网 URL 并回填 `coverUrl`，也可手动填写 URL）、ISBN 一键生成、上架/下架状态切换、电子书列（`hasEbook`）。
 - `src/auto-imports.d.ts`、`src/components.d.ts` 由插件在 dev/build 时自动生成，已加入 `.gitignore`。
 
 ## 部署说明
@@ -113,5 +115,6 @@ web/
 
 ## 待办（TODO）
 
-1. R2 真实密钥与上传业务接入 / Turnstile 生产密钥替换（当前图书封面使用 `BookCover.vue` 占位书封；登录页已接入可选 Cloudflare Turnstile 人机验证，前后端同时配置密钥即启用，注册页暂未接入）。
-2. 补充对话截图与根目录 `AI-CONVERSATION.md` / `.txt` 记录。
+1. Turnstile 生产密钥替换（当前登录页使用 Cloudflare 官方测试 key 联调；拿到正式 Widget 的 Site Key / Secret Key 后替换 GitHub Secret `VITE_CLOUDFLARE_TURNSTILE_SITE_KEY` 与服务器 `.env` 的 `TURNSTILE_SECRET_KEY` 即可，注册页暂未接入）。
+2. 电子书后续增强：管理员后台上传 EPUB 解析入库（当前 20 本由脚本离线解析并上传 R2）、阅读进度云同步。
+3. 补充对话截图与根目录 `AI-CONVERSATION.md` / `.txt` 记录。

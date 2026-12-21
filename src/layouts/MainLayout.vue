@@ -5,6 +5,7 @@ import {
   BookCheck,
   BookMarked,
   BookOpen,
+  BookOpenText,
   ClipboardList,
   House,
   LayoutDashboard,
@@ -42,6 +43,7 @@ const guestGroups: MenuGroup[] = [
     items: [
       { to: '/', label: '首页', icon: House },
       { to: '/books', label: '图书浏览', icon: BookOpen },
+      { to: '/ebooks', label: '电子书', icon: BookOpenText },
     ],
   },
 ]
@@ -52,6 +54,7 @@ const readerGroups: MenuGroup[] = [
     items: [
       { to: '/', label: '首页', icon: House },
       { to: '/books', label: '图书浏览', icon: BookOpen },
+      { to: '/ebooks', label: '电子书', icon: BookOpenText },
     ],
   },
   {
@@ -69,6 +72,7 @@ const librarianGroups: MenuGroup[] = [
     items: [
       { to: '/', label: '首页', icon: House },
       { to: '/books', label: '图书浏览', icon: BookOpen },
+      { to: '/ebooks', label: '电子书', icon: BookOpenText },
     ],
   },
   {
@@ -110,6 +114,7 @@ const pageTitle = computed(() => route.meta.title ?? '图书借阅平台')
 const PAGE_DESCRIPTIONS: Record<string, string> = {
   '/': '拾起一卷书，遇见下一本好书',
   '/books': '在馆藏中挑一本喜欢的书',
+  '/ebooks': '经典电子书，打开浏览器即可在线阅读',
   '/my/borrows': '查看借阅记录，办理续借与归还',
   '/profile': '管理你的个人资料与登录密码',
   '/admin/dashboard': '馆藏、读者与借阅数据一览',

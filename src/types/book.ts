@@ -24,6 +24,8 @@ export interface BookVO {
   totalStock: number
   availableStock: number
   status: 0 | 1
+  /** 是否关联已上架的电子书（后端派生字段） */
+  hasEbook: boolean
   createTime: string
 }
 

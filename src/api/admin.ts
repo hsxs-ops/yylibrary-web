@@ -58,6 +58,18 @@ export function updateBookStatus(id: number, status: 0 | 1): Promise<BookVO> {
   })
 }
 
+/** 上传图书封面（multipart/form-data，字段 file，jpg/png/webp ≤ 2MB）：POST /api/admin/uploads/cover */
+export function uploadBookCover(file: File): Promise<{ url: string }> {
+  const formData = new FormData()
+  formData.append('file', file)
+  return requestData<{ url: string }>({
+    url: '/api/admin/uploads/cover',
+    method: 'post',
+    data: formData,
+    headers: { 'Content-Type': 'multipart/form-data' },
+  })
+}
+
 /* ------------------------------ 分类管理 ------------------------------ */
 
 /** 新增分类：POST /api/admin/categories */

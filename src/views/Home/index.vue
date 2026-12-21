@@ -7,6 +7,7 @@ import {
   BookCheck,
   BookMarked,
   BookOpenCheck,
+  BookOpenText,
   ClipboardList,
   Clock,
   LayoutDashboard,
@@ -67,8 +68,8 @@ const secondaryCta = computed(() => {
 })
 
 const stats = [
-  { value: '60', unit: '本', label: '馆藏图书' },
-  { value: '10', unit: '个', label: '图书分类' },
+  { value: '80', unit: '本', label: '馆藏图书' },
+  { value: '20', unit: '本', label: '电子书' },
   { value: '5', unit: '本', label: '可同时借阅' },
   { value: '30', unit: '天', label: '单次借期' },
 ]
@@ -123,9 +124,17 @@ const entries = computed<Entry[]>(() => [
   {
     icon: LibraryBig,
     title: '浏览馆藏',
-    desc: '从 60 本馆藏中，挑一本合眼缘的书开始阅读。',
+    desc: '从 80 本馆藏中，挑一本合眼缘的书开始阅读。',
     to: '/books',
     label: '进入馆藏',
+    featured: true,
+  },
+  {
+    icon: BookOpenText,
+    title: '电子书房',
+    desc: '20 本中外经典电子书，无需借阅，打开浏览器即可在线阅读。',
+    to: '/ebooks',
+    label: '在线阅读',
     featured: true,
   },
   {
@@ -184,6 +193,7 @@ const year = new Date().getFullYear()
         <nav class="hidden items-center gap-9 text-[13.5px] text-muted lg:flex">
           <a href="#top" class="transition-colors hover:text-brand-700">首页</a>
           <RouterLink to="/books" class="transition-colors hover:text-brand-700">馆藏图书</RouterLink>
+          <RouterLink to="/ebooks" class="transition-colors hover:text-brand-700">电子书房</RouterLink>
           <a href="#rules" class="transition-colors hover:text-brand-700">借阅规则</a>
           <a href="#about" class="transition-colors hover:text-brand-700">关于</a>
         </nav>
@@ -231,6 +241,7 @@ const year = new Date().getFullYear()
         <nav class="flex flex-col gap-1 text-sm">
           <a href="#top" class="rounded-xl px-3 py-2.5 text-ink hover:bg-brand-50" @click="closeMobile">首页</a>
           <RouterLink to="/books" class="rounded-xl px-3 py-2.5 text-ink hover:bg-brand-50" @click="closeMobile">馆藏图书</RouterLink>
+          <RouterLink to="/ebooks" class="rounded-xl px-3 py-2.5 text-ink hover:bg-brand-50" @click="closeMobile">电子书房</RouterLink>
           <a href="#rules" class="rounded-xl px-3 py-2.5 text-ink hover:bg-brand-50" @click="closeMobile">借阅规则</a>
           <a href="#about" class="rounded-xl px-3 py-2.5 text-ink hover:bg-brand-50" @click="closeMobile">关于</a>
         </nav>
@@ -303,7 +314,7 @@ const year = new Date().getFullYear()
           </h1>
 
           <p class="mt-7 max-w-xl text-[15px] leading-8 text-muted">
-            检索馆藏、在线借阅与续借，自动记录逾期与罚金——让借一本书，像翻过一页纸一样简单。
+            检索馆藏、在线借阅、续借与电子书在线阅读，自动记录逾期与罚金——让读一本书，像翻过一页纸一样简单。
           </p>
 
           <div class="mt-9 flex flex-wrap items-center gap-3.5">
@@ -519,7 +530,7 @@ const year = new Date().getFullYear()
           </p>
         </div>
 
-        <div class="mt-12 grid gap-4 md:grid-cols-3">
+        <div class="mt-12 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <RouterLink
             v-for="entry in entries"
             :key="entry.title"
@@ -597,7 +608,7 @@ const year = new Date().getFullYear()
               <p class="mt-1 text-xs text-muted">安静、克制的界面气质</p>
             </div>
             <div class="rounded-2xl border border-line bg-card px-4 py-3">
-              <p class="font-display text-sm font-semibold text-ink">60 馆藏</p>
+              <p class="font-display text-sm font-semibold text-ink">80 馆藏 · 20 电子书</p>
               <p class="mt-1 text-xs text-muted">覆盖 10 个图书分类</p>
             </div>
             <div class="rounded-2xl border border-line bg-card px-4 py-3">
@@ -632,6 +643,7 @@ const year = new Date().getFullYear()
               <p class="font-display text-sm font-semibold text-ink">探索</p>
               <div class="mt-4 flex flex-col gap-2.5 text-muted">
                 <RouterLink to="/books" class="transition-colors hover:text-brand-700">馆藏图书</RouterLink>
+                <RouterLink to="/ebooks" class="transition-colors hover:text-brand-700">电子书房</RouterLink>
                 <a href="#rules" class="transition-colors hover:text-brand-700">借阅规则</a>
                 <a href="#features" class="transition-colors hover:text-brand-700">服务介绍</a>
               </div>

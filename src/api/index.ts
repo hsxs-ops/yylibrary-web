@@ -1,6 +1,7 @@
 export * from './health'
 export * from './auth'
 export * from './books'
+export * from './ebooks'
 export * from './categories'
 export * from './borrows'
 export * from './admin'
