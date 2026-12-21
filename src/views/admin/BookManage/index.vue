@@ -404,7 +404,7 @@ onMounted(() => {
       </div>
 
       <el-table v-loading="loading" :data="books" stripe row-key="id" class="w-full">
-        <el-table-column label="图书" min-width="230">
+        <el-table-column label="图书" min-width="200">
           <template #default="{ row }">
             <div class="flex items-center gap-3">
               <div class="h-12 w-9 shrink-0 overflow-hidden rounded-md shadow-sm">
@@ -417,23 +417,23 @@ onMounted(() => {
             </div>
           </template>
         </el-table-column>
-        <el-table-column prop="isbn" label="ISBN" min-width="140" show-overflow-tooltip />
-        <el-table-column prop="categoryName" label="分类" width="110" />
-        <el-table-column label="电子书" width="88" align="center">
+        <el-table-column prop="isbn" label="ISBN" min-width="128" show-overflow-tooltip />
+        <el-table-column prop="categoryName" label="分类" width="88" />
+        <el-table-column label="电子书" width="72" align="center">
           <template #default="{ row }">
             <el-tag v-if="row.hasEbook" type="warning" effect="light" round size="small">电子书</el-tag>
             <span v-else class="text-muted/60">—</span>
           </template>
         </el-table-column>
-        <el-table-column prop="publisher" label="出版社" min-width="140" show-overflow-tooltip>
+        <el-table-column prop="publisher" label="出版社" min-width="110" show-overflow-tooltip>
           <template #default="{ row }">{{ row.publisher || '—' }}</template>
         </el-table-column>
-        <el-table-column label="定价" width="100" align="right">
+        <el-table-column label="定价" width="88" align="right">
           <template #default="{ row }">
             {{ row.price === null || row.price === undefined ? '—' : formatMoney(row.price) }}
           </template>
         </el-table-column>
-        <el-table-column label="库存（可借/总）" width="130" align="center">
+        <el-table-column label="库存（可借/总）" width="120" align="center">
           <template #default="{ row }">
             <span :class="row.availableStock > 0 ? 'text-ink/85' : 'font-medium text-clay-ink'">
               {{ row.availableStock }}
@@ -441,14 +441,14 @@ onMounted(() => {
             <span class="text-muted/70"> / {{ row.totalStock }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="状态" width="86" align="center">
+        <el-table-column label="状态" width="72" align="center">
           <template #default="{ row }">
             <el-tag :type="row.status === 1 ? 'success' : 'info'" effect="light" round size="small">
               {{ row.status === 1 ? '上架' : '下架' }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="200" fixed="right">
+        <el-table-column label="操作" width="168" fixed="right">
           <template #default="{ row }">
             <div class="flex items-center gap-1">
               <el-button link type="primary" size="small" :disabled="actionId !== null" @click="openEdit(row as BookVO)">
